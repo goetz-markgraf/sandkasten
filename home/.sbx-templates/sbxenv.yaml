@@ -62,7 +62,7 @@ bindings:
 # depend on a user name: a Git source (needs `sbx settings set
 # kit.allowedSources ...`) or an OCI image:
 #   - source: "git+https://github.com/<ORG>/<REPO>.git#ref=<COMMIT>&dir=requesty-plugin"
-kits:
+# kits:
   # - <HOME>/.sbx-kit/requesty-plugin
   # With plugin options:
   # - source: <HOME>/.sbx-kit/requesty-plugin
