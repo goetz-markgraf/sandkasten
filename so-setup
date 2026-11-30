@@ -195,5 +195,5 @@ if [ "$need_path_hint" -eq 1 ]; then
 fi
 
 echo
-command -v op >/dev/null 2>&1 || echo "Warning: 'op' (1Password CLI) not found on PATH (see README, section 2)."
+command -v op >/dev/null 2>&1 || echo "Warning: 'op' (1Password CLI) not found on PATH (see docs/installation.md)."
 echo "Done. Next: go to a project directory and run so-init."

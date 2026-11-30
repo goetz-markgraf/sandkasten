@@ -1,10 +1,10 @@
-# SBX Kit-Template
+# Sandkasten
 
 Dieses Projekt hilft, eine Docker Sandbox (sbx) basierte Sandbox leicht für ein Projekt aufzubauen.
 Ziel ist es, dass mit dieser Grundlage einfach in einem neuen Projekt eine Sandbox eingerichtet werden kann, die einen darin laufenden KI-Agenten absichert.
 Als Beispiel nehmen wir den Agenten `opencode`.
 
-Dieses Verzeichnis enthält ein sbx-kit-template, sowie eine Anleitung, wie man es benutzt, und ein Plugin, mit dem opencode leicht auf die Modelle zugreifen kann, die man haben möchte, ohne, dass man sie in der `opencode.json` einzeln erwähnen muss.
+Dieses Verzeichnis enthält das Template von Sandkasten, sowie eine Anleitung, wie man es benutzt, und ein Plugin, mit dem opencode leicht auf die Modelle zugreifen kann, die man haben möchte, ohne, dass man sie in der `opencode.json` einzeln erwähnen muss.
 
 ## Feature-Übersicht
 
