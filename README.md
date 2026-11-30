@@ -95,10 +95,6 @@ docs/           # ausführliche Dokumentation
 
 Die ausführliche Beschreibung steht unter [Schutz der Konfiguration](docs/how-it-works.md#schutz-der-konfiguration).
 
-## Status
-
-Das Projekt ist ein Template im Aufbau. Die Kits sind mit `sbx` auf macOS getestet. Die `sk-*`-Scripts sind bisher nur mit einem Ersatz-`sbx` unter Linux getestet, nicht mit dem echten `sbx`. Die Liste der offenen Punkte steht im [Teststand](docs/testing-status.md).
-
 ## Weiterführendes
 
 - [Docker Sandboxes (`sbx`)](https://docs.docker.com/ai/sandboxes/)
