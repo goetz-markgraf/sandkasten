@@ -50,6 +50,10 @@ args:
     default: ""
     description: API host; the only destination the credential is injected into (set by the project)
     pattern: '^[a-z0-9.-]*$'
+  providerPort:
+    default: "443"
+    description: TCP port of the API host; the only port opened for egress
+    pattern: '^[1-9][0-9]{0,4}$'
   providerBasePath:
     default: /v1
     description: Path of the OpenAI-compatible API on the host
@@ -104,6 +108,7 @@ kits:
       id: "${{ env.args.providerId }}"
       name: "${{ env.args.providerName }}"
       host: "${{ env.args.providerHost }}"
+      port: "${{ env.args.providerPort }}"
       basePath: "${{ env.args.providerBasePath }}"
       envName: "${{ env.args.providerEnvName }}"
       defaultModel: "${{ env.args.defaultModel }}"

@@ -15,6 +15,10 @@ args:
     required: true
     pattern: '^[a-z0-9.-]+$'
     description: API host, the only destination the credential is injected into
+  port:
+    default: "443"
+    pattern: '^[1-9][0-9]{0,4}$'
+    description: TCP port of the API on the host; the only port opened for egress
   name:
     default: ""
     pattern: '^[A-Za-z0-9 ._-]*$'
@@ -37,7 +41,7 @@ capabilities:
     config:
       runtime:
         allow:
-          - ${{ kit.args.host }}:443
+          - ${{ kit.args.host }}:${{ kit.args.port }}
 
   - type: com.docker.sandbox/credential@1
     config:
@@ -65,7 +69,7 @@ capabilities:
             model="${{ kit.args.defaultModel }}"
             if [ -z "$model" ]; then
               model=$(curl -fsS -m 20 -H "Authorization: Bearer proxy-managed" \
-                "https://${{ kit.args.host }}${{ kit.args.basePath }}/models" | jq -r '.data[0].id // empty') || true
+                "https://${{ kit.args.host }}:${{ kit.args.port }}${{ kit.args.basePath }}/models" | jq -r '.data[0].id // empty') || true
             fi
             if [ -z "$model" ]; then
               echo "llm-provider: no default model found, leaving opencode.json unchanged"
@@ -83,7 +87,7 @@ capabilities:
 
             const id = "${{ kit.args.id }}"
             const displayName = "${{ kit.args.name }}" || id
-            const baseURL = "https://${{ kit.args.host }}${{ kit.args.basePath }}"
+            const baseURL = "https://${{ kit.args.host }}:${{ kit.args.port }}${{ kit.args.basePath }}"
             // Only a placeholder; the sbx proxy replaces it with the real key.
             const apiKey = process.env["${{ kit.args.envName }}"] ?? "proxy-managed"
 

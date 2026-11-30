@@ -206,7 +206,7 @@ Danach die erzeugte `sbxenv.yaml` anpassen:
 ### Checkliste
 
 - [ ] **Sandbox-Name:** `args.sandboxName.default`. `so-init` hat ihn gesetzt. Er muss eindeutig sein und bestimmt Sandbox und Historie-Ordner. Erlaubt sind 2 bis 63 Buchstaben, Ziffern, `.` und `-` (kein `_`, wie in `sbx`). Am Anfang und Ende muss ein Buchstabe oder eine Ziffer stehen, `default` ist reserviert. `so-init` prüft das; `.sbxenv.yaml` prüft nur die Zeichen.
-- [ ] **Provider:** `providerId`, `providerHost` und optional `providerName` und `providerBasePath` (siehe unten).
+- [ ] **Provider:** `providerId`, `providerHost` und optional `providerPort`, `providerName` und `providerBasePath` (siehe unten).
 - [ ] **Secret und Binding:** Der Schlüssel muss gleich `providerId` sein, die Domain gleich `providerHost`. Über diesen Host wird das Secret in den Call injiziert und ist nicht innerhalb der Sandbox sichtbar.
 - [ ] **Dev-Tools:** `mise.sandbox.toml`. Hier unter `[tools]` eine Liste der Anwendungen aufnehmen, die in der Sandbox verfügbar sein sollen.
 - [ ] **Netzfreigaben für die Tools:** Brauchen die Tools weitere Download-Hosts, ein Projekt-Kit mit `network-policy@1` anlegen und unter `kits:` eintragen, siehe [Weitere Hosts freigeben](#weitere-hosts-freigeben).
@@ -214,7 +214,7 @@ Danach die erzeugte `sbxenv.yaml` anpassen:
 
 ### Provider wählen
 
-Es genügt eine OpenAI-kompatible API, die unter `<host><basePath>/models` ihre Modelle auflistet. Das Kit `llm-provider` kennt keinen Provider. `id` und `host` haben keinen Default. Fehlen sie, bricht das Erstellen ab.
+Es genügt eine OpenAI-kompatible API, die unter `<host>[:<port>]<basePath>/models` ihre Modelle auflistet. Das Kit `llm-provider` kennt keinen Provider. `id` und `host` haben keinen Default. Fehlen sie, bricht das Erstellen ab.
 
 Beispiel Requesty (so steht es in `example/sbxenv.yaml`):
 
@@ -236,6 +236,8 @@ bindings:
 
 Beispiel OpenRouter: `providerId: openrouter`, `providerHost: openrouter.ai`, `providerBasePath: /api/v1`, dazu `secrets.openrouter` und `bindings.openrouter` mit Domain `openrouter.ai`.
 
+Läuft die API nicht auf dem HTTPS-Standardport, kommt `providerPort` dazu. Beispiel: `providerHost: llm.example.com`, `providerPort: "8443"`. Das Kit gibt dann nur `llm.example.com:8443` frei (nicht Port 443) und nutzt `https://llm.example.com:8443<basePath>` als API-URL. Die `domains` im Binding bleiben der reine Host ohne Port. Ob der Proxy die Key-Injection bei einem Nicht-Standardport mit dieser Schreibweise zuordnet, ist noch nicht gegen das echte `sbx` geprüft. Zeigt die Sandbox einen Platzhalter-Key als 401, im Binding `llm.example.com:8443` versuchen.
+
 Map-Schlüssel in `secrets` und `bindings` können keine Args verwenden. Deshalb müssen sie von Hand zu `providerId` passen. sbx prüft das nicht und bricht bei einer Abweichung nicht ab (getestet). Ein Tippfehler fällt deshalb nicht beim Erstellen auf. Nach dem Erstellen mit `sbx secret ls` und `sbx env plan` kontrollieren, dass die Namen übereinstimmen.
 
 
@@ -243,6 +245,7 @@ Map-Schlüssel in `secrets` und `bindings` können keine Args verwenden. Deshalb
 | ------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `providerId`       | –             | Provider-ID in opencode und Service-Name des Secrets                                                                                                      |
 | `providerHost`     | –             | API-Host, einziges Ziel für Key-Injection und Netzfreigabe                                                                                                |
+| `providerPort`     | `443`         | TCP-Port des API-Hosts. Nur dieser Port wird freigegeben (`host:port`). Als String angeben, z. B. `"8443"`                                                |
 | `providerName`     | ID            | Anzeigename in opencode                                                                                                                                   |
 | `providerBasePath` | `/v1`         | Pfad der API auf dem Host                                                                                                                                 |
 | `providerEnvName`  | `LLM_API_KEY` | Variable mit dem Platzhalter in der Sandbox. Diese enthält nicht selbst das Secret sondern nur einen Platzhalter, der durch sbx beim Aufruf ersetzt wird. |

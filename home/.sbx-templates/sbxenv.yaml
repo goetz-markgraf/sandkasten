@@ -17,14 +17,18 @@ args:
   # Model provider of this project: any OpenAI-compatible API. The keys of
   # `secrets` and `bindings` below must equal providerId and the binding
   # domain must equal providerHost (map keys cannot use args). This example
-  # uses Requesty; for another provider change these four values, e.g.
-  # openrouter / OpenRouter / openrouter.ai / /api/v1.
+  # uses Requesty; for another provider change these values, e.g.
+  # openrouter / OpenRouter / openrouter.ai / /api/v1. A provider on a
+  # non-standard port also sets providerPort, e.g. "8443".
   providerId:
     default: requesty
   providerName:
     default: Requesty
   providerHost:
     default: router.eu.requesty.ai
+  # TCP port of the API host (443 = standard HTTPS). Only this port is opened.
+  providerPort:
+    default: "443"
   providerBasePath:
     default: /v1
   defaultModel:
