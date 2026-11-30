@@ -8,7 +8,7 @@ Einschalten im Projekt:
 
 ```yaml
 kits:
-  - /Users/<username>/.sbx-kit/requesty-plugin
+  - /Users/<username>/.sandkasten/kits/requesty-plugin
 
 secrets:
   requesty-management:
@@ -24,7 +24,7 @@ Mit Plugin-Optionen:
 
 ```yaml
 kits:
-  - source: /Users/<username>/.sbx-kit/requesty-plugin
+  - source: /Users/<username>/.sandkasten/kits/requesty-plugin
     args:
       options: '{"sidebar":{"showKeyName":true},"prompt":{"showKeyName":true}}'
 ```

@@ -1,32 +1,32 @@
 # Ein neues Projekt einrichten
 
-`so-init`, `sbxenv.yaml` anpassen, Provider wählen, Dev-Tools und Umgebungsvariablen.
+`sk-init`, `sbxenv.yaml` anpassen, Provider wählen, Dev-Tools und Umgebungsvariablen.
 
 Im Projektverzeichnis:
 
 ```sh
 cd ~/projekte/mein-projekt
-so-init
+sk-init
 ```
 
-## so-init
+## sk-init
 
-`so-init` legt im aktuellen Verzeichnis die Projektdatei `sbxenv.yaml` an.
+`sk-init` legt im aktuellen Verzeichnis die Projektdatei `sbxenv.yaml` an.
 
 1. Im Home-Verzeichnis selbst bricht es ab: `~` darf nie der Workspace einer Sandbox werden.
 2. Es fragt nach dem **Namen der Sandbox**. Der Default ist der Name des aktuellen Verzeichnisses, auf die erlaubten Zeichen gekürzt: Andere Zeichen (auch `_`) und doppelte `.`, `-` werden zu einem `-`, auf höchstens 63 Zeichen, z. B. `my__app (2)` → `my-app-2`. ENTER übernimmt ihn. Eine ungültige Eingabe (Regeln siehe Checkliste) bricht ab.
 3. Existiert schon eine `sbxenv.yaml`, fragt es vor dem Überschreiben nach (Default Nein). Ist sie ein Symlink, ersetzt es nur den Link, nie die Datei, auf die er zeigt.
-4. Es erzeugt `sbxenv.yaml` aus der Vorlage `~/.sbx-templates/sbxenv.yaml`. Dabei setzt es den Namen in Anführungszeichen als `args.sandboxName.default` (damit Namen wie `true` oder `123` Text bleiben) und ersetzt jedes `<HOME>` der Vorlage durch dein Home-Verzeichnis (`$HOME`), denn sbx löst `~` in Kit-Pfaden nicht auf. Fehlt die Vorlage oder hat sie kein `args.sandboxName.default`, bricht es ab. Dann zuerst `./so-setup` ausführen.
+4. Es erzeugt `sbxenv.yaml` aus der Vorlage `~/.sandkasten/templates/sbxenv.yaml`. Dabei setzt es den Namen in Anführungszeichen als `args.sandboxName.default` (damit Namen wie `true` oder `123` Text bleiben) und ersetzt jedes `<HOME>` der Vorlage durch dein Home-Verzeichnis (`$HOME`), denn sbx löst `~` in Kit-Pfaden nicht auf. Fehlt die Vorlage oder hat sie kein `args.sandboxName.default`, bricht es ab. Dann zuerst `./sk-setup` ausführen.
 
-Die Vorlage liegt im Repository unter `home/.sbx-templates/sbxenv.yaml`. Sie hat `<HOME>` statt eines festen Home-Verzeichnisses in den Kit-Pfaden und enthält Requesty als Provider. Für andere Provider oder eigene Defaults die Vorlage in `~/.sbx-templates/` anpassen. Beim nächsten `so-setup` fragt das Script dann vor dem Überschreiben nach. Alternativ nach `so-init` die erzeugte `sbxenv.yaml` ändern.
+Die Vorlage liegt im Repository unter `home/.sandkasten/templates/sbxenv.yaml`. Sie hat `<HOME>` statt eines festen Home-Verzeichnisses in den Kit-Pfaden und enthält Requesty als Provider. Für andere Provider oder eigene Defaults die Vorlage in `~/.sandkasten/templates/` anpassen. Beim nächsten `sk-setup` fragt das Script dann vor dem Überschreiben nach. Alternativ nach `sk-init` die erzeugte `sbxenv.yaml` ändern.
 
-`so-init` legt **keine** `mise.sandbox.toml` an. Die Sandbox startet auch ohne. Für Dev-Tools legst du sie selbst im Projekt an (siehe [Dev-Tools](#dev-tools)).
+`sk-init` legt **keine** `mise.sandbox.toml` an. Die Sandbox startet auch ohne. Für Dev-Tools legst du sie selbst im Projekt an (siehe [Dev-Tools](#dev-tools)).
 
 Danach die erzeugte `sbxenv.yaml` anpassen:
 
 ## Checkliste
 
-- [ ] **Sandbox-Name:** `args.sandboxName.default`. `so-init` hat ihn gesetzt. Er muss eindeutig sein und bestimmt Sandbox und Historie-Ordner. Erlaubt sind 2 bis 63 Buchstaben, Ziffern, `.` und `-` (kein `_`, wie in `sbx`). Am Anfang und Ende muss ein Buchstabe oder eine Ziffer stehen, `default` ist reserviert. `so-init` prüft das; `.sbxenv.yaml` prüft nur die Zeichen.
+- [ ] **Sandbox-Name:** `args.sandboxName.default`. `sk-init` hat ihn gesetzt. Er muss eindeutig sein und bestimmt Sandbox und Historie-Ordner. Erlaubt sind 2 bis 63 Buchstaben, Ziffern, `.` und `-` (kein `_`, wie in `sbx`). Am Anfang und Ende muss ein Buchstabe oder eine Ziffer stehen, `default` ist reserviert. `sk-init` prüft das; `.sbxenv.yaml` prüft nur die Zeichen.
 - [ ] **Provider:** `providerId`, `providerHost` und optional `providerPort`, `providerName` und `providerBasePath` (siehe [Provider wählen](#provider-wählen)).
 - [ ] **Secret und Binding:** Der Schlüssel muss gleich `providerId` sein, die Domain gleich `providerHost`. Über diesen Host wird das Secret in den Call injiziert und ist nicht innerhalb der Sandbox sichtbar.
 - [ ] **Dev-Tools:** `mise.sandbox.toml`. Hier unter `[tools]` eine Liste der Anwendungen aufnehmen, die in der Sandbox verfügbar sein sollen.
@@ -37,7 +37,7 @@ Danach die erzeugte `sbxenv.yaml` anpassen:
 
 Es genügt eine OpenAI-kompatible API, die unter `<host>[:<port>]<basePath>/models` ihre Modelle auflistet. Das Kit `llm-provider` kennt keinen Provider. `id` und `host` haben keinen Default. Fehlen sie, bricht das Erstellen ab.
 
-Beispiel Requesty (so steht es in der Vorlage `home/.sbx-templates/sbxenv.yaml`):
+Beispiel Requesty (so steht es in der Vorlage `home/.sandkasten/templates/sbxenv.yaml`):
 
 ```yaml
 args:

@@ -1,16 +1,16 @@
 # Im Alltag benutzen
 
-Die `so-*`-Befehle im Überblick und was beim Erstellen und Ändern einer Sandbox passiert.
+Die `sk-*`-Befehle im Überblick und was beim Erstellen und Ändern einer Sandbox passiert.
 
-Alle Befehle im Projektverzeichnis, ohne Pfad-Argument. Die `so-*`-Scripts sind dünne Hüllen um `sbx env`:
+Alle Befehle im Projektverzeichnis, ohne Pfad-Argument. Die `sk-*`-Scripts sind dünne Hüllen um `sbx env`:
 
 | Aufgabe                                                      | Script                    | Entspricht                                    |
 | ------------------------------------------------------------ | ------------------------- | --------------------------------------------- |
-| Verzeichnis für eine Sandbox einrichten                      | `so-init`                 | – (siehe [Projekt einrichten](project-setup.md))                         |
-| Sandbox erstellen und opencode starten, oder wieder anhängen | `so-start`                | `sbx env run`                                 |
-| opencode mit Parametern starten                              | `so-start <parameter>`    | `sbx env run -- "exec opencode <parameter>"`  |
-| Sandbox entfernen und neu starten                            | `so-restart`              | `sbx env rm`, dann `so-start`                 |
-| Sandbox entfernen (Historie bleibt)                          | `so-remove`               | `sbx env rm`                                  |
+| Verzeichnis für eine Sandbox einrichten                      | `sk-init`                 | – (siehe [Projekt einrichten](project-setup.md))                         |
+| Sandbox erstellen und opencode starten, oder wieder anhängen | `sk-start`                | `sbx env run`                                 |
+| opencode mit Parametern starten                              | `sk-start <parameter>`    | `sbx env run -- "exec opencode <parameter>"`  |
+| Sandbox entfernen und neu starten                            | `sk-restart`              | `sbx env rm`, dann `sk-start`                 |
+| Sandbox entfernen (Historie bleibt)                          | `sk-remove`               | `sbx env rm`                                  |
 
 Für alles andere direkt `sbx` benutzen:
 
@@ -19,37 +19,37 @@ Für alles andere direkt `sbx` benutzen:
 | Shell statt opencode                 | `sbx env run -- bash`      |
 | Einen Befehl in der Sandbox ausführen | `sbx env exec -- <befehl>` |
 
-## so-start
+## sk-start
 
 ```sh
-so-start                       # opencode starten (Sandbox wird bei Bedarf erstellt)
-so-start --continue            # opencode mit Parametern, hier: letzte Session fortsetzen
-so-start -s <session-id>       # eine bestimmte Session öffnen
+sk-start                       # opencode starten (Sandbox wird bei Bedarf erstellt)
+sk-start --continue            # opencode mit Parametern, hier: letzte Session fortsetzen
+sk-start -s <session-id>       # eine bestimmte Session öffnen
 ```
 
 - Ohne Parameter läuft `sbx env run`. Es startet `opencode` mit dem zentralen Standard und hängt sich an eine laufende Sandbox an.
-- Mit Parametern startet `so-start` `opencode` mit genau diesen Parametern (`sbx env run -- "exec opencode …"`). Anführungszeichen und Leerzeichen in den Parametern bleiben erhalten.
+- Mit Parametern startet `sk-start` `opencode` mit genau diesen Parametern (`sbx env run -- "exec opencode …"`). Anführungszeichen und Leerzeichen in den Parametern bleiben erhalten.
 - Es startet **immer nur opencode**. Wer etwas anderes in der Sandbox ausführen will, ruft `sbx env run -- <befehl>` direkt auf, z. B. `sbx env run -- bash`.
-- Steht im aktuellen Verzeichnis weder `sbxenv.yaml` noch `.sbxenv.yaml`, bricht das Script mit dem Hinweis ab, zuerst `so-init` auszuführen.
-- Im Home-Verzeichnis selbst bricht es immer ab. Dort liegt `~/.sbxenv.yaml`, und `~` würde sonst samt `~/.ssh` und der zentralen Konfiguration zum beschreibbaren Workspace. Diese Prüfung haben alle `so-*`-Scripts.
+- Steht im aktuellen Verzeichnis weder `sbxenv.yaml` noch `.sbxenv.yaml`, bricht das Script mit dem Hinweis ab, zuerst `sk-init` auszuführen.
+- Im Home-Verzeichnis selbst bricht es immer ab. Dort liegt `~/.sbxenv.yaml`, und `~` würde sonst samt `~/.ssh` und der zentralen Konfiguration zum beschreibbaren Workspace. Diese Prüfung haben alle `sk-*`-Scripts.
 
-## so-restart
-
-```sh
-so-restart                     # Sandbox entfernen und neu erstellen
-so-restart --continue          # danach opencode mit Parametern starten
-```
-
-Das ist der übliche Weg nach einer Konfigurationsänderung, die erst bei einer neuen Sandbox wirkt (Kits, Secrets, Bindings, Mounts, `mise.sandbox.toml`, siehe [Was wann wirkt](#was-wann-wirkt)). Es entfernt die Sandbox mit `sbx env rm` und startet sie über `so-start` neu. Parameter gehen wie bei `so-start` an opencode. Die Historie bleibt erhalten. Wie `so-start` bricht es ab, wenn im aktuellen Verzeichnis weder `sbxenv.yaml` noch `.sbxenv.yaml` steht, und im Home-Verzeichnis. Scheitert `sbx env rm`, etwa weil es noch keine Sandbox gibt, startet es nichts. Dann `so-start` benutzen.
-
-## so-remove
+## sk-restart
 
 ```sh
-so-remove                      # Sandbox entfernen
-so-remove --prune-bindings     # zusätzlich die host-globalen Bindings löschen
+sk-restart                     # Sandbox entfernen und neu erstellen
+sk-restart --continue          # danach opencode mit Parametern starten
 ```
 
-Entfernt die Sandbox des aktuellen Verzeichnisses mit `sbx env rm`. Zusätzliche Optionen gehen unverändert an `sbx env rm`. Die Historie unter `~/.sbx-history/<name>/` bleibt bestehen. Ohne `sbxenv.yaml` oder `.sbxenv.yaml` im aktuellen Verzeichnis und im Home-Verzeichnis bricht es ab. Zu `--prune-bindings` siehe unten.
+Das ist der übliche Weg nach einer Konfigurationsänderung, die erst bei einer neuen Sandbox wirkt (Kits, Secrets, Bindings, Mounts, `mise.sandbox.toml`, siehe [Was wann wirkt](#was-wann-wirkt)). Es entfernt die Sandbox mit `sbx env rm` und startet sie über `sk-start` neu. Parameter gehen wie bei `sk-start` an opencode. Die Historie bleibt erhalten. Wie `sk-start` bricht es ab, wenn im aktuellen Verzeichnis weder `sbxenv.yaml` noch `.sbxenv.yaml` steht, und im Home-Verzeichnis. Scheitert `sbx env rm`, etwa weil es noch keine Sandbox gibt, startet es nichts. Dann `sk-start` benutzen.
+
+## sk-remove
+
+```sh
+sk-remove                      # Sandbox entfernen
+sk-remove --prune-bindings     # zusätzlich die host-globalen Bindings löschen
+```
+
+Entfernt die Sandbox des aktuellen Verzeichnisses mit `sbx env rm`. Zusätzliche Optionen gehen unverändert an `sbx env rm`. Die Historie unter `~/.sandkasten/history/<name>/` bleibt bestehen. Ohne `sbxenv.yaml` oder `.sbxenv.yaml` im aktuellen Verzeichnis und im Home-Verzeichnis bricht es ab. Zu `--prune-bindings` siehe unten.
 
 ## Beim ersten Erstellen
 
@@ -62,8 +62,8 @@ Entfernt die Sandbox des aktuellen Verzeichnisses mit `sbx env rm`. Zusätzliche
 | Änderung                                                                                 | Wirkt                                  |
 | ---------------------------------------------------------------------------------------- | -------------------------------------- |
 | `env:`, `entrypoint`, `cmd`                                                              | beim nächsten `run`                    |
-| `kits`, `secrets`, `bindings`, Kit-Args, Mounts, `mise.sandbox.toml`, Änderungen an Kits | erst nach `so-restart` (`sbx env rm` und neuem `run`) |
+| `kits`, `secrets`, `bindings`, Kit-Args, Mounts, `mise.sandbox.toml`, Änderungen an Kits | erst nach `sk-restart` (`sbx env rm` und neuem `run`) |
 
-Schlägt das Erstellen fehl, können Teile zurück bleiben (Secrets, halbe Sandbox). Dann immer zuerst `so-remove` (`sbx env rm`).
+Schlägt das Erstellen fehl, können Teile zurück bleiben (Secrets, halbe Sandbox). Dann immer zuerst `sk-remove` (`sbx env rm`).
 
-Was `sbx env rm` (also auch `so-remove` und `so-restart`) laut sbx-Doku entfernt: die Sandbox und ihre Secrets (Secrets gelten pro Sandbox). Die Bindings sind host-global und bleiben stehen. Nur `sbx env rm --prune-bindings` (oder `so-remove --prune-bindings`) löscht sie, und das betrifft auch andere Sandboxen mit denselben Bindings.
+Was `sbx env rm` (also auch `sk-remove` und `sk-restart`) laut sbx-Doku entfernt: die Sandbox und ihre Secrets (Secrets gelten pro Sandbox). Die Bindings sind host-global und bleiben stehen. Nur `sbx env rm --prune-bindings` (oder `sk-remove --prune-bindings`) löscht sie, und das betrifft auch andere Sandboxen mit denselben Bindings.

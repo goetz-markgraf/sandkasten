@@ -1,18 +1,18 @@
 #!/usr/bin/env bash
 # Starts the sandbox of the current directory (or attaches to it).
 # Without arguments opencode starts with the central default. Arguments are
-# passed to opencode, e.g. `so-start --continue`.
+# passed to opencode, e.g. `sk-start --continue`.
 # For anything else use `sbx env run -- <command>` directly.
 set -euo pipefail
 
 # The workspace is the current directory; the home directory must never be one.
 if [ "$(pwd -P)" = "$(cd "$HOME" && pwd -P)" ]; then
-  echo "so-start does not run in the home directory: it would become the workspace." >&2
+  echo "sk-start does not run in the home directory: it would become the workspace." >&2
   exit 1
 fi
 if [ ! -f sbxenv.yaml ] && [ ! -f .sbxenv.yaml ]; then
   echo "No sbxenv.yaml found in $PWD." >&2
-  echo "Run so-init to set up this directory for a sandbox first." >&2
+  echo "Run sk-init to set up this directory for a sandbox first." >&2
   exit 1
 fi
 

@@ -2,7 +2,7 @@ schemaVersion: "1"
 
 # Project part of the sandbox configuration. Everything shared between
 # projects (agent, base kits, history, host config) comes from
-# ~/.sbxenv.yaml and ~/.sbx-kit/. sbx merges both files when it is started
+# ~/.sbxenv.yaml and ~/.sandkasten/kits/. sbx merges both files when it is started
 # without a path argument: run `sbx env run` from this directory.
 #
 # This file sits in the workspace root, so sbx mounts it read-only.
@@ -59,16 +59,16 @@ bindings:
 # Projects without Requesty, or without need for it, delete the kit entry
 # and the `requesty-management` entries in secrets and bindings.
 #
-# The kit lives centrally in ~/.sbx-kit, but this project opts in. Neither ~
+# The kit lives centrally in ~/.sandkasten/kits, but this project opts in. Neither ~
 # nor $HOME nor ${HOME} is resolved here (tested), so use the ABSOLUTE path
-# of your home directory (so-init replaces <HOME> with it). Alternative that does not
+# of your home directory (sk-init replaces <HOME> with it). Alternative that does not
 # depend on a user name: a Git source (needs `sbx settings set
 # kit.allowedSources ...`) or an OCI image:
 #   - source: "git+https://github.com/<ORG>/<REPO>.git#ref=<COMMIT>&dir=requesty-plugin"
 # kits:
-  # - <HOME>/.sbx-kit/requesty-plugin
+  # - <HOME>/.sandkasten/kits/requesty-plugin
   # With plugin options:
-  # - source: <HOME>/.sbx-kit/requesty-plugin
+  # - source: <HOME>/.sandkasten/kits/requesty-plugin
   #   args:
   #     options: '{"sidebar":{"showKeyName":true},"prompt":{"showKeyName":true}}'
 

@@ -82,7 +82,7 @@ lifecycle:
           exit 1
         fi
         home='${{ env.fileDir }}'
-        root="$home/.sbx-history"
+        root="$home/.sandkasten/history"
         src="$home/.config/opencode"
         name='${{ env.args.sandboxName }}'
         stage="$root/.config-stage/$name"
@@ -96,14 +96,14 @@ lifecycle:
       timeout: 1m
 
 # Relative kit paths resolve from the directory of the file that declares
-# them, so ./.sbx-kit is ~/.sbx-kit here.
+# them, so ./.sandkasten/kits is ~/.sandkasten/kits here.
 kits:
   - docker.io/sbx/shell:latest
   - docker.io/sbx/opencode-mixin:latest
   - docker.io/sbx/mise:latest
-  - ./.sbx-kit/project-tools
-  - ./.sbx-kit/opencode-config
-  - source: ./.sbx-kit/llm-provider
+  - ./.sandkasten/kits/project-tools
+  - ./.sandkasten/kits/opencode-config
+  - source: ./.sandkasten/kits/llm-provider
     args:
       id: "${{ env.args.providerId }}"
       name: "${{ env.args.providerName }}"
@@ -120,9 +120,9 @@ kits:
 # One history directory per sandbox: opencode runs its own server with its own
 # SQLite database, so sandboxes must not share one.
 additionalWorkspaces:
-  - path: ${{ env.fileDir }}/.sbx-history/${{ env.args.sandboxName }}
+  - path: ${{ env.fileDir }}/.sandkasten/history/${{ env.args.sandboxName }}
     target: /home/agent/.local/share/opencode
   # Read-only. The target must match kits/opencode-config.
-  - path: ${{ env.fileDir }}/.sbx-history/.config-stage/${{ env.args.sandboxName }}
+  - path: ${{ env.fileDir }}/.sandkasten/history/.config-stage/${{ env.args.sandboxName }}
     target: /home/agent/.host-config/opencode
     readOnly: true

@@ -8,7 +8,7 @@ Freigaben stehen immer in einem Kit (`network-policy@1`) oder in der Host-Richtl
 | ----- | --- | -------- |
 | Ein Projekt braucht Download-Hosts für seine mise-Tools (nur beim Erstellen) | **Projekt-Kit** mit `install.allow` (siehe [Projekt-Kit anlegen](#projekt-kit-anlegen)) | dieses Projekt |
 | Ein Projekt braucht einen Host dauerhaft, z. B. eine API oder Doku | **Projekt-Kit** mit `runtime.allow` | dieses Projekt |
-| Alle Projekte brauchen den Host | `install.allow` oder `runtime.allow` in `~/.sbx-kit/project-tools/project-tools.yaml` (im Repository: `home/.sbx-kit/…`), dann `./so-setup` | alle Projekte |
+| Alle Projekte brauchen den Host | `install.allow` oder `runtime.allow` in `~/.sandkasten/kits/project-tools/project-tools.yaml` (im Repository: `home/.sandkasten/kits/…`), dann `./sk-setup` | alle Projekte |
 | Schnell ausprobieren | `sbx policy allow network --sandbox <name> <host>` | nur diese Sandbox, dauerhaft, nicht im Projekt gespeichert |
 
 ## Projekt-Kit anlegen
@@ -47,7 +47,7 @@ kits:
 
 - **`install.allow`** ist nur offen, solange die Install-Hooks laufen, und danach wieder zu. Das passt zu mise, weil die Tools einmal beim Erstellen installiert werden. **`runtime.allow`** ist dauerhaft offen und braucht den Port (`host:443`).
 - **Der Pfad** ist relativ zur `sbxenv.yaml`. Der Verzeichnisname (`mise-hosts`) ist der Kit-Name und muss zum Descriptor (`mise-hosts.yaml`) passen.
-- **Wirkt erst nach `so-restart`.** Die Sandbox behält ihre alten Regeln, bis sie neu erstellt wird.
+- **Wirkt erst nach `sk-restart`.** Die Sandbox behält ihre alten Regeln, bis sie neu erstellt wird.
 - **Hosts mit Wildcard** gehen auch (`*.example.com`). Je enger, desto besser: Jede Freigabe ist ein Host, den der Agent erreicht.
 - **Beispiele für typische Hosts:** Rust `crates.io`, `static.crates.io`, `static.rust-lang.org`; Maven `repo.maven.apache.org`; Python `pypi.org`, `files.pythonhosted.org`. Weitere stehen als Kommentar in `project-tools.yaml`.
 - **Sicherheit:** Ein Projekt-Kit ist für den Agenten schreibbar. Er könnte sich dort beim nächsten Erstellen mehr Hosts freigeben. Vor dem Neuerstellen `git diff` und `sbx env plan` prüfen (siehe [Sicherheit bei Projekt-Kits](custom-kits.md#sicherheit-bei-projekt-kits)).

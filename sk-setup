@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Sets up the host for sandbox-opencode:
+# Sets up the host for Sandkasten:
 #  1. checks that sbx is installed (otherwise stops here) and applies the
 #     one-time sbx settings (asks first, they are global for the whole machine),
 #  2. copies the known files and directories of home/ into $HOME (asks before
 #     replacing),
 #  3. installs the scripts of bin/ into ~/bin or ~/.local/bin.
-# Afterwards `so-init` can set up the first project directory.
+# Afterwards `sk-init` can set up the first project directory.
 set -euo pipefail
 
 root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
@@ -14,9 +14,9 @@ src_bin="$root_dir/bin"
 
 # The only entries that are copied from home/ and bin/. Anything else in the
 # repository is ignored.
-home_files=(.sbxenv.yaml .sbx-templates/sbxenv.yaml)
-home_dirs=(.sbx-kit)
-scripts=(so-init so-start so-restart so-remove)
+home_files=(.sbxenv.yaml .sandkasten/templates/sbxenv.yaml)
+home_dirs=(.sandkasten/kits)
+scripts=(sk-init sk-start sk-restart sk-remove)
 
 [ -n "${HOME:-}" ] || { echo "HOME is not set." >&2; exit 1; }
 for entry in "${home_files[@]}"; do
@@ -83,7 +83,7 @@ if command -v sbx >/dev/null 2>&1; then
 else
   echo "  sbx is NOT installed. Nothing was changed." >&2
   echo "  Install sbx first: https://docs.docker.com/ai/sandboxes/get-started/install/" >&2
-  echo "  Then run so-setup again." >&2
+  echo "  Then run sk-setup again." >&2
   exit 1
 fi
 
@@ -107,7 +107,7 @@ echo "  Active network policy (sbx policy ls):"
 echo "  Check that the default is to deny and that no rule allows every host"
 echo "  (\"**\"). Each allow rule is a host that all sandboxes may reach."
 echo "  To start over: sbx policy reset (also deletes all local rules), then"
-echo "  run so-setup again."
+echo "  run sk-setup again."
 echo
 if ! sbx policy ls 2>&1 | sed 's/^/    /'; then
   echo "  Could not list the network policy. Check it yourself: sbx policy ls" >&2
@@ -131,12 +131,12 @@ echo "Copying home/ to $HOME"
 for entry in "${home_files[@]}"; do
   install_entry "$src_home/$entry" "$HOME/$entry" "~/$entry" 644
 done
-# All kits count as one unit: replacing ~/.sbx-kit replaces every kit in it,
+# All kits count as one unit: replacing ~/.sandkasten/kits replaces every kit in it,
 # also kits that exist only there.
 for entry in "${home_dirs[@]}"; do
   install_entry "$src_home/$entry" "$HOME/$entry" "~/$entry/" 644
 done
-mkdir -p "$HOME/.sbx-history"
+mkdir -p "$HOME/.sandkasten/history"
 
 in_path() {
   case ":$PATH:" in *":$1:"*|*":$1/:"*) return 0 ;; *) return 1 ;; esac
@@ -196,4 +196,4 @@ fi
 
 echo
 command -v op >/dev/null 2>&1 || echo "Warning: 'op' (1Password CLI) not found on PATH (see docs/installation.md)."
-echo "Done. Next: go to a project directory and run so-init."
+echo "Done. Next: go to a project directory and run sk-init."

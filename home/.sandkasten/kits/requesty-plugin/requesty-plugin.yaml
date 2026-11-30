@@ -148,7 +148,7 @@ capabilities:
         # opencode-config rewrites cli.json on every start and the order of
         # the startup hooks between the kits is not guaranteed, so register
         # again. Needs no network. Never blocks the start; the result is in
-        # /var/log/sbx-kit-startup.log.
+        # the startup log in /var/log (see docs/troubleshooting.md).
         - command: |
             if [ -x "$HOME/.local/bin/requesty-plugin-register" ]; then
               "$HOME/.local/bin/requesty-plugin-register" || echo "requesty-plugin: registering failed"

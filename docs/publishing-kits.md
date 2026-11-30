@@ -1,8 +1,8 @@
 # Kits veröffentlichen
 
-Ein absoluter Pfad wie `/Users/<username>/.sbx-kit/requesty-plugin` gehört in kein gemeinsames Projekt. Dieses Dokument zeigt, wie ein Kit ohne Benutzernamen im Pfad zu den Projekten kommt.
+Ein absoluter Pfad wie `/Users/<username>/.sandkasten/kits/requesty-plugin` gehört in kein gemeinsames Projekt. Dieses Dokument zeigt, wie ein Kit ohne Benutzernamen im Pfad zu den Projekten kommt.
 
-Ein absoluter Pfad wie `/Users/<username>/.sbx-kit/requesty-plugin` gehört in kein gemeinsames Projekt. Mit einer Veröffentlichung steht in der Projektdatei stattdessen eine URL oder Referenz, die für alle gleich ist. Es gibt zwei Wege:
+Ein absoluter Pfad wie `/Users/<username>/.sandkasten/kits/requesty-plugin` gehört in kein gemeinsames Projekt. Mit einer Veröffentlichung steht in der Projektdatei stattdessen eine URL oder Referenz, die für alle gleich ist. Es gibt zwei Wege:
 
 |                      | GitHub (Git)                   | Docker Hub (OCI-Image)               |
 | -------------------- | ------------------------------ | ------------------------------------ |
@@ -19,9 +19,9 @@ Die Kits von Sandkasten enthalten keine Secrets, nur Hostnamen und Skripte. Sie 
 
 ## Weg 1: GitHub
 
-1. **Repository anlegen.** Jedes Kit ist ein Verzeichnis mit einem Descriptor `<verzeichnisname>.yaml`. Die Verzeichnisse aus `home/.sbx-kit/` können direkt die Wurzel des Repositories sein:
+1. **Repository anlegen.** Jedes Kit ist ein Verzeichnis mit einem Descriptor `<verzeichnisname>.yaml`. Die Verzeichnisse aus `home/.sandkasten/kits/` können direkt die Wurzel des Repositories sein:
    ```text
-   sbx-kits/
+   sandkasten-kits/
    ├── requesty-plugin/requesty-plugin.yaml
    ├── llm-provider/llm-provider.yaml
    ├── opencode-config/opencode-config.yaml
@@ -36,13 +36,13 @@ Die Kits von Sandkasten enthalten keine Secrets, nur Hostnamen und Skripte. Sie 
 3. **Im Projekt eintragen**, mit `dir` für das Kit-Verzeichnis und `ref` für den Commit:
    ```yaml
    kits:
-     - "git+https://github.com/<ORG>/sbx-kits.git#ref=<COMMIT>&dir=requesty-plugin"
+     - "git+https://github.com/<ORG>/sandkasten-kits.git#ref=<COMMIT>&dir=requesty-plugin"
    ```
 
    Mit Args:
    ```yaml
    kits:
-     - source: "git+https://github.com/<ORG>/sbx-kits.git#ref=<COMMIT>&dir=requesty-plugin"
+     - source: "git+https://github.com/<ORG>/sandkasten-kits.git#ref=<COMMIT>&dir=requesty-plugin"
        args:
          options: '{"sidebar":{"showKeyName":true}}'
    ```
@@ -50,7 +50,7 @@ Die Kits von Sandkasten enthalten keine Secrets, nur Hostnamen und Skripte. Sie 
    Die URL steht in Anführungszeichen, weil sie `&` und `#` enthält. `ref` wählt laut Doku eine Revision (Commit, Tag oder Branch). Ein Commit ist unveränderlich und deshalb die sicherere Wahl. Tags und Branches können verschoben werden.
 4. **Prüfen:** `sbx env plan` zeigt, welche Quelle sbx verwendet.
 
-Ein privates Repository ist denkbar (`git+ssh://git@github.com/<ORG>/sbx-kits.git#…` ist als Präfix dokumentiert). Wie sbx dabei an die Zugangsdaten kommt, steht in der Doku nicht. Das ist nicht getestet.
+Ein privates Repository ist denkbar (`git+ssh://git@github.com/<ORG>/sandkasten-kits.git#…` ist als Präfix dokumentiert). Wie sbx dabei an die Zugangsdaten kommt, steht in der Doku nicht. Das ist nicht getestet.
 
 ## Weg 2: Docker Hub
 
@@ -86,7 +86,7 @@ Der Repository-Name auf Docker Hub ist der Kit-Name. Er sollte zum Verzeichnisna
 
 ## Danach
 
-- **Die zentralen Kits** können genauso aus Git oder Docker Hub kommen. Dann entfällt das Kopieren nach `~/.sbx-kit`, und `~/.sbxenv.yaml` enthält URLs statt `./.sbx-kit/...`. Das ist möglich, aber nicht getestet.
+- **Die zentralen Kits** können genauso aus Git oder Docker Hub kommen. Dann entfällt das Kopieren nach `~/.sandkasten/kits`, und `~/.sbxenv.yaml` enthält URLs statt `./.sandkasten/kits/...`. Das ist möglich, aber nicht getestet.
 - **Aktualisieren:** Kit ändern, neuen Commit oder Tag veröffentlichen, die Referenz im Projekt anpassen, dann `sbx env rm` und `sbx env run`. Eine bestehende Sandbox behält die Fassung, mit der sie erstellt wurde.
 - **Lokal testen,** bevor du veröffentlichst: den Pfad des Kit-Verzeichnisses in `kits:` eintragen. Auf die URL umstellen, wenn es läuft.
 - **Vertrauen:** Ein veröffentlichtes Kit läuft bei jedem, der es einträgt, mit Install-Hooks (teils als root) in dessen Sandbox. Das Repository oder die Registry sollte euch gehören. Commit oder Digest festlegen und Änderungen prüfen, bevor die Referenz angehoben wird.

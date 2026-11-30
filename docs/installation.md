@@ -1,8 +1,8 @@
 # Einmalige Einrichtung auf dem Host
 
-Voraussetzungen und `so-setup`: Was einmal pro Rechner passiert.
+Voraussetzungen und `sk-setup`: Was einmal pro Rechner passiert.
 
-Die Punkte 1 und 2 erledigt [`so-setup`](#so-setup) (Punkt 4) nach Rückfrage. Sie sind hier aufgeführt, damit man weiß, was dort passiert, und um sie von Hand zu setzen.
+Die Punkte 1 und 2 erledigt [`sk-setup`](#sk-setup) (Punkt 4) nach Rückfrage. Sie sind hier aufgeführt, damit man weiß, was dort passiert, und um sie von Hand zu setzen.
 
 1. **Netzrichtlinie** auf „Locked Down“ setzen. Das geht nur, solange noch keine Richtlinie gewählt ist:
    ```sh
@@ -15,48 +15,48 @@ Die Punkte 1 und 2 erledigt [`so-setup`](#so-setup) (Punkt 4) nach Rückfrage. S
 
    Der Befehl in `~/.sbxenv.yaml`, der auf dem Host ausgeführt wird (`initialize`), erscheint im Plan und braucht eine Genehmigung. Mit dieser Einstellung fragt sbx nur beim ersten Start und wenn sich der Befehl ändert. Sie gilt für alle Umgebungen auf dem Host.
 3. **1Password CLI** (`op`) installieren und anmelden. Das Verzeichnis von `op` muss als absoluter Pfad im `PATH` stehen. Andere Secret-Quellen gehen auch (`command`, `value`, siehe sbx-Doku).
-4. **`so-setup` ausführen** (siehe [so-setup](#so-setup)). Es setzt die Punkte 1 und 2, kopiert die zentralen Dateien ins Home-Verzeichnis und installiert die `so-*`-Scripts.
+4. **`sk-setup` ausführen** (siehe [sk-setup](#sk-setup)). Es setzt die Punkte 1 und 2, kopiert die zentralen Dateien ins Home-Verzeichnis und installiert die `sk-*`-Scripts.
 
-## so-setup
+## sk-setup
 
-`so-setup` liegt im Hauptverzeichnis dieses Repositories und ist das **einzige Script, das man dort aufruft**. Alle anderen Scripts kopiert es an einen Ort im `PATH`. Es baut auf einem „nackten“ System alles auf, damit danach `so-init` im ersten Projekt funktioniert.
+`sk-setup` liegt im Hauptverzeichnis dieses Repositories und ist das **einzige Script, das man dort aufruft**. Alle anderen Scripts kopiert es an einen Ort im `PATH`. Es baut auf einem „nackten“ System alles auf, damit danach `sk-init` im ersten Projekt funktioniert.
 
 ```sh
-./so-setup
+./sk-setup
 ```
 
 Es braucht keine Parameter und kann beliebig oft laufen. Es führt drei Schritte aus, die nacheinander laufen. Ohne installiertes `sbx` läuft keiner davon über den Test in Schritt 1 hinaus:
 
 **1. `sbx` prüfen und die einmaligen Einstellungen setzen**
 
-- Ist `sbx` nicht installiert, **bricht das Script hier ab** und ändert nichts: Es kopiert keine Dateien und installiert keine Scripts. Es gibt den Hinweis aus, `sbx` zu installieren ([Anleitung](https://docs.docker.com/ai/sandboxes/get-started/install/)) und `so-setup` danach erneut auszuführen.
+- Ist `sbx` nicht installiert, **bricht das Script hier ab** und ändert nichts: Es kopiert keine Dateien und installiert keine Scripts. Es gibt den Hinweis aus, `sbx` zu installieren ([Anleitung](https://docs.docker.com/ai/sandboxes/get-started/install/)) und `sk-setup` danach erneut auszuführen.
 - Ist `sbx` vorhanden, fragt das Script bei beiden Einstellungen einzeln nach (`[y/N]`, Default Nein), weil sie für den ganzen Rechner gelten:
   - `sbx policy init deny-all` (Netzrichtlinie „Locked Down“). sbx erlaubt das nur, solange noch keine Richtlinie gewählt ist. Scheitert der Befehl, ist entweder schon eine Richtlinie gesetzt (sie bleibt unverändert) oder sbx meldet einen anderen Fehler. Das Script unterscheidet beides nicht.
   - `sbx settings set env.rememberHostCommands true`.
-- Zwischen den beiden Fragen zeigt das Script **immer** die aktive Netzrichtlinie (`sbx policy ls`) mit einem Hinweis, worauf zu achten ist: Der Default muss „deny“ sein, und keine Regel darf alle Hosts (`**`) erlauben. Jede Allow-Regel ist ein Host, den alle Sandboxen erreichen dürfen. So sieht man auch, ob „Locked Down“ wirklich gilt, wenn `policy init` gescheitert ist. Eine vorhandene Richtlinie ändern oder zurücksetzen: `sbx policy reset` (löscht auch alle lokalen Regeln), dann `so-setup` erneut ausführen.
+- Zwischen den beiden Fragen zeigt das Script **immer** die aktive Netzrichtlinie (`sbx policy ls`) mit einem Hinweis, worauf zu achten ist: Der Default muss „deny“ sein, und keine Regel darf alle Hosts (`**`) erlauben. Jede Allow-Regel ist ein Host, den alle Sandboxen erreichen dürfen. So sieht man auch, ob „Locked Down“ wirklich gilt, wenn `policy init` gescheitert ist. Eine vorhandene Richtlinie ändern oder zurücksetzen: `sbx policy reset` (löscht auch alle lokalen Regeln), dann `sk-setup` erneut ausführen.
 
 **2. `home/` nach `~` kopieren**
 
-| Quelle                         | Ziel                           | Behandlung                                          |
-| ------------------------------ | ------------------------------ | --------------------------------------------------- |
-| `home/.sbxenv.yaml`               | `~/.sbxenv.yaml`               | einzeln                                  |
-| `home/.sbx-templates/sbxenv.yaml` | `~/.sbx-templates/sbxenv.yaml` | einzeln                                  |
-| `home/.sbx-kit/`                  | `~/.sbx-kit/`                  | **als eine Einheit**, alle Kits zusammen |
-| –                                 | `~/.sbx-history/`              | wird nur als leeres Verzeichnis angelegt |
+| Quelle                                   | Ziel                                  | Behandlung                               |
+| ---------------------------------------- | ------------------------------------- | ---------------------------------------- |
+| `home/.sbxenv.yaml`                      | `~/.sbxenv.yaml`                      | einzeln                                  |
+| `home/.sandkasten/templates/sbxenv.yaml` | `~/.sandkasten/templates/sbxenv.yaml` | einzeln                                  |
+| `home/.sandkasten/kits/`                 | `~/.sandkasten/kits/`                 | **als eine Einheit**, alle Kits zusammen |
+| –                                        | `~/.sandkasten/history/`              | wird nur als leeres Verzeichnis angelegt |
 
 Nur diese Einträge werden kopiert. Alles andere unter `home/` ignoriert das Script, auch neu hinzugekommene Dateien.
 
 - Gibt es das Ziel noch nicht, wird kopiert.
 - Ist es identisch, passiert nichts (`up to date`).
 - **Weicht es ab, fragt das Script für diesen Eintrag einzeln nach** (`[y/N]`, Default Nein). Bei „Nein“ bleibt die vorhandene Datei unverändert (`kept`).
-- **`~/.sbx-kit/` ist eine Einheit.** Weicht auch nur eine Datei in einem Kit ab, gibt es eine einzige Rückfrage für alle Kits zusammen. Bei „Ja“ wird `~/.sbx-kit/` **komplett gelöscht und neu kopiert**: Alle Kits werden überschrieben, eigene Änderungen darin gehen verloren, und Kits, die nur in `~/.sbx-kit/` liegen und nicht im Repository, werden **gelöscht**. Eigene zentrale Kits deshalb in `home/.sbx-kit/` des Repositories pflegen.
+- **`~/.sandkasten/kits/` ist eine Einheit.** Weicht auch nur eine Datei in einem Kit ab, gibt es eine einzige Rückfrage für alle Kits zusammen. Bei „Ja“ wird `~/.sandkasten/kits/` **komplett gelöscht und neu kopiert**: Alle Kits werden überschrieben, eigene Änderungen darin gehen verloren, und Kits, die nur in `~/.sandkasten/kits/` liegen und nicht im Repository, werden **gelöscht**. Eigene zentrale Kits deshalb in `home/.sandkasten/kits/` des Repositories pflegen.
 - Die Dateirechte kommen nicht aus dem Repository. Das Script setzt sie selbst: Verzeichnisse `755`, Dateien `644`, Scripts `755`.
-- `~/.config/opencode` fasst `so-setup` nie an: Es legt dort nichts an und überschreibt nichts. Wer opencode auf dem Host nutzt, dessen `cli.json` (Theme, Shortcuts) und `themes/` übernimmt die Sandbox beim Erstellen und bei jedem Start als Kopie. Gibt es den Ordner nicht, startet opencode in der Sandbox mit seinen Standardeinstellungen.
+- `~/.config/opencode` fasst `sk-setup` nie an: Es legt dort nichts an und überschreibt nichts. Wer opencode auf dem Host nutzt, dessen `cli.json` (Theme, Shortcuts) und `themes/` übernimmt die Sandbox beim Erstellen und bei jedem Start als Kopie. Gibt es den Ordner nicht, startet opencode in der Sandbox mit seinen Standardeinstellungen.
 - `~/.sbxenv.yaml` darf kein `name` enthalten.
 
 **3. Die Scripts aus `bin/` installieren**
 
-Das Script installiert nur `so-init`, `so-start`, `so-restart` und `so-remove`. Andere Dateien in `bin/` ignoriert es. Als Ziel kommen nur diese Verzeichnisse in Frage, in dieser Reihenfolge:
+Das Script installiert nur `sk-init`, `sk-start`, `sk-restart` und `sk-remove`. Andere Dateien in `bin/` ignoriert es. Als Ziel kommen nur diese Verzeichnisse in Frage, in dieser Reihenfolge:
 
 1. `~/bin`, wenn es existiert, schreibbar ist und im `PATH` steht.
 2. `~/.local/bin`, unter denselben Bedingungen.
@@ -68,6 +68,6 @@ Das Script installiert nur `so-init`, `so-start`, `so-restart` und `so-remove`. 
 
 Auch hier wird jedes Script einzeln verglichen und bei Abweichung einzeln nachgefragt.
 
-Zum Schluss warnt `so-setup`, wenn `op` nicht im `PATH` steht. Die 1Password CLI (Punkt 3 der Liste oben) installiert und konfiguriert es nicht.
+Zum Schluss warnt `sk-setup`, wenn `op` nicht im `PATH` steht. Die 1Password CLI (Punkt 3 der Liste oben) installiert und konfiguriert es nicht.
 
-**Nach Änderungen am Repository:** `./so-setup` erneut ausführen. Geänderte Kits und Scripts werden nach Rückfrage übernommen. Bestehende Sandboxen behalten ihre alten Kits, bis man sie neu erstellt (`so-restart`).
+**Nach Änderungen am Repository:** `./sk-setup` erneut ausführen. Geänderte Kits und Scripts werden nach Rückfrage übernommen. Bestehende Sandboxen behalten ihre alten Kits, bis man sie neu erstellt (`sk-restart`).
