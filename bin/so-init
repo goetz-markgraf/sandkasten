@@ -4,7 +4,7 @@
 set -euo pipefail
 
 template="$HOME/.sbx-templates/sbxenv.yaml"
-pattern='^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$'
+pattern='^[A-Za-z0-9]+([.-][A-Za-z0-9]+)*$'
 
 [ -f "$template" ] || { echo "Template missing: $template (run so-setup first)" >&2; exit 1; }
 
@@ -14,14 +14,15 @@ if [ "$(pwd -P)" = "$(cd "$HOME" && pwd -P)" ]; then
 fi
 
 # Default: name of the current directory, reduced to the allowed characters
-# (other characters and runs of . _ - become one -, none at the start or end).
-default="$(basename "$PWD" | sed -E 's/[^A-Za-z0-9._-]+/-/g; s/[._-]{2,}/-/g; s/^[^A-Za-z0-9]+//; s/[^A-Za-z0-9]+$//')"
+# (other characters, including _, and runs of . - become one -, none at the
+# start or end; at most 63 characters). These are the rules of sbx itself.
+default="$(basename "$PWD" | sed -E 's/[^A-Za-z0-9.-]+/-/g; s/[.-]{2,}/-/g; s/^[^A-Za-z0-9]+//; s/[^A-Za-z0-9]+$//' | cut -c1-63 | sed -E 's/[^A-Za-z0-9]+$//')"
 
 read -r -p "Sandbox name [${default}]: " name
 name="${name:-$default}"
 
-if ! [[ "$name" =~ $pattern ]]; then
-  echo "Invalid name '$name'. Allowed: letters, digits and . _ - (not at the start or end, not doubled)." >&2
+if ! [[ "$name" =~ $pattern ]] || [ "${#name}" -lt 2 ] || [ "${#name}" -gt 63 ] || [ "$name" = default ]; then
+  echo "Invalid name '$name'. Allowed: 2-63 letters, digits, . and - (not at the start or end, not doubled; no _; 'default' is reserved)." >&2
   exit 1
 fi
 

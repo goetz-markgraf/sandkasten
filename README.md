@@ -1,4 +1,4 @@
-# Sandbox Opencode (so): opencode in einer Docker Sandbox – Template
+s# Sandbox Opencode (so): opencode in einer Docker Sandbox – Template
 
 Dieses Template startet den KI-Agenten [opencode](https://opencode.ai) in einer Docker Sandbox (`sbx`). Der Agent ist abgeschottet:
 
@@ -193,7 +193,7 @@ so-init
 `so-init` legt im aktuellen Verzeichnis die Projektdatei `sbxenv.yaml` an.
 
 1. Im Home-Verzeichnis selbst bricht es ab: `~` darf nie der Workspace einer Sandbox werden.
-2. Es fragt nach dem **Namen der Sandbox**. Der Default ist der Name des aktuellen Verzeichnisses, auf die erlaubten Zeichen gekürzt: Andere Zeichen und doppelte `.`, `_`, `-` werden zu einem `-`, z. B. `my__app (2)` → `my-app-2`. ENTER übernimmt ihn. Eine ungültige Eingabe bricht ab.
+2. Es fragt nach dem **Namen der Sandbox**. Der Default ist der Name des aktuellen Verzeichnisses, auf die erlaubten Zeichen gekürzt: Andere Zeichen (auch `_`) und doppelte `.`, `-` werden zu einem `-`, auf höchstens 63 Zeichen, z. B. `my__app (2)` → `my-app-2`. ENTER übernimmt ihn. Eine ungültige Eingabe (Regeln siehe Checkliste) bricht ab.
 3. Existiert schon eine `sbxenv.yaml`, fragt es vor dem Überschreiben nach (Default Nein). Ist sie ein Symlink, ersetzt es nur den Link, nie die Datei, auf die er zeigt.
 4. Es erzeugt `sbxenv.yaml` aus der Vorlage `~/.sbx-templates/sbxenv.yaml`. Dabei setzt es den Namen in Anführungszeichen als `args.sandboxName.default` (damit Namen wie `true` oder `123` Text bleiben) und ersetzt jedes `<HOME>` der Vorlage durch dein Home-Verzeichnis (`$HOME`), denn sbx löst `~` in Kit-Pfaden nicht auf. Fehlt die Vorlage oder hat sie kein `args.sandboxName.default`, bricht es ab. Dann zuerst `./so-setup` ausführen.
 
@@ -205,10 +205,11 @@ Danach die erzeugte `sbxenv.yaml` anpassen:
 
 ### Checkliste
 
-- [ ] **Sandbox-Name:** `args.sandboxName.default`. `so-init` hat ihn gesetzt. Er muss eindeutig sein und bestimmt Sandbox und Historie-Ordner. Erlaubt sind Buchstaben, Ziffern und `.`, `_`, `-`.
+- [ ] **Sandbox-Name:** `args.sandboxName.default`. `so-init` hat ihn gesetzt. Er muss eindeutig sein und bestimmt Sandbox und Historie-Ordner. Erlaubt sind 2 bis 63 Buchstaben, Ziffern, `.` und `-` (kein `_`, wie in `sbx`). Am Anfang und Ende muss ein Buchstabe oder eine Ziffer stehen, `default` ist reserviert. `so-init` prüft das; `.sbxenv.yaml` prüft nur die Zeichen.
 - [ ] **Provider:** `providerId`, `providerHost` und optional `providerName` und `providerBasePath` (siehe unten).
 - [ ] **Secret und Binding:** Der Schlüssel muss gleich `providerId` sein, die Domain gleich `providerHost`. Über diesen Host wird das Secret in den Call injiziert und ist nicht innerhalb der Sandbox sichtbar.
-- [ ] **Dev-Tools:** `mise.sandbox.toml`. Hier unter `[tools]` eine Liste der Anwendungen aufnehmen, die in der Sandbox verfügbar sein sollen.
+- [ ] **Dev-Tools:** `mise.sandbox.toml`. Hier unter `[tools]` eine Liste der Anwendungen aufnehmen, die in der Sandbox verfügbar sein sollen.
+- [ ] **Netzfreigaben für die Tools:** Brauchen die Tools weitere Download-Hosts, ein Projekt-Kit mit `network-policy@1` anlegen und unter `kits:` eintragen, siehe [Weitere Hosts freigeben](#weitere-hosts-freigeben).
 - [ ] **Kits:** Hier können optional lokale Kits eingestellt werden und solche, die aus dem Internet geladen werden. An dieser Stelle können keine kits selektiert werden, die im $HOME-Verzeichnis liegen, denn Umgebungsvariablen und `~` werden nicht aufgelöst.
 
 ### Provider wählen
@@ -252,8 +253,61 @@ Map-Schlüssel in `secrets` und `bindings` können keine Args verwenden. Deshalb
 
 `mise.sandbox.toml` im Projekt bearbeiten. Nur diese Datei zählt, eine vorhandene `mise.toml` ignoriert die Sandbox. Die Tools werden einmal beim Erstellen installiert. Danach braucht die Sandbox dafür keinen Netzzugang.
 
-- **Neuer Download-Host:** Er muss in `install.allow` von `~/.sbx-kit/project-tools/project-tools.yaml` stehen. Das gilt für alle Projekte. `sbx policy log` zeigt gesperrte Hosts.
+- **Neuer Download-Host:** Ein Tool, das beim `mise install` weitere Hosts braucht, scheitert, solange sie gesperrt sind. Wie du sie freigibst, steht im nächsten Abschnitt [Weitere Hosts freigeben](#weitere-hosts-freigeben).
 - **Fehlende Systembibliothek** (z. B. `libatomic1` für Node): das apt-Paket im ersten Install-Hook von `project-tools` ergänzen.
+
+### Weitere Hosts freigeben
+
+In `sbxenv.yaml` gibt es **kein Feld für Netzregeln**. Freigaben stehen immer in einem Kit (`network-policy@1`) oder in der Host-Richtlinie. Welche Hosts fehlen, zeigt `sbx policy log` nach einem fehlgeschlagenen Start.
+
+| Wofür | Weg | Gilt für |
+| ----- | --- | -------- |
+| Ein Projekt braucht Download-Hosts für seine mise-Tools (nur beim Erstellen) | **Projekt-Kit** mit `install.allow` (siehe unten) | dieses Projekt |
+| Ein Projekt braucht einen Host dauerhaft, z. B. eine API oder Doku | **Projekt-Kit** mit `runtime.allow` | dieses Projekt |
+| Alle Projekte brauchen den Host | `install.allow` oder `runtime.allow` in `~/.sbx-kit/project-tools/project-tools.yaml` (im Repository: `home/.sbx-kit/…`), dann `./so-setup` | alle Projekte |
+| Schnell ausprobieren | `sbx policy allow network --sandbox <name> <host>` | nur diese Sandbox, dauerhaft, nicht im Projekt gespeichert |
+
+**Projekt-Kit anlegen** (Beispiel für Rust):
+
+`.sbx/mise-hosts/mise-hosts.yaml`
+```yaml
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+displayName: Extra hosts for mise tools
+description: Download hosts for this project's mise tools.
+
+kind: mixin
+version: "1.0.0"
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - static.rust-lang.org
+          - static.crates.io
+      runtime:
+        allow:
+          - docs.rs:443
+```
+
+Das Kit in die `sbxenv.yaml` aufnehmen:
+
+`sbxenv.yaml`
+```yaml
+kits:
+  - ./.sbx/mise-hosts
+```
+
+- **`install.allow`** ist nur offen, solange die Install-Hooks laufen, und danach wieder zu. Das passt zu mise, weil die Tools einmal beim Erstellen installiert werden. **`runtime.allow`** ist dauerhaft offen und braucht den Port (`host:443`).
+- **Der Pfad** ist relativ zur `sbxenv.yaml`. Der Verzeichnisname (`mise-hosts`) ist der Kit-Name und muss zum Descriptor (`mise-hosts.yaml`) passen.
+- **Wirkt erst nach `so-restart`.** Die Sandbox behält ihre alten Regeln, bis sie neu erstellt wird.
+- **Hosts mit Wildcard** gehen auch (`*.example.com`). Je enger, desto besser: Jede Freigabe ist ein Host, den der Agent erreicht.
+- **Beispiele für typische Hosts:** Rust `crates.io`, `static.crates.io`, `static.rust-lang.org`; Maven `repo.maven.apache.org`; Python `pypi.org`, `files.pythonhosted.org`. Weitere stehen als Kommentar in `project-tools.yaml`.
+- **Sicherheit:** Ein Projekt-Kit ist für den Agenten schreibbar. Er könnte sich dort beim nächsten Erstellen mehr Hosts freigeben. Vor dem Neuerstellen `git diff` und `sbx env plan` prüfen (siehe Abschnitt 6, „Sicherheit bei Projekt-Kits“).
+- **Nicht dafür geeignet:** `lifecycle` in der Projektdatei mit `sbx policy allow`. Host-Befehle gehören nur in `~/.sbxenv.yaml`.
+
+Mehr zum Aufbau eines Kits steht in Abschnitt 6, „Ein Kit schreiben“.
 
 ### Umgebungsvariablen
 
@@ -627,6 +681,7 @@ Typische Fälle:
 
 - **Das Erstellen bricht ab:** Die Ausgabe nennt den Hook und seine Meldung. Danach `so-remove`, Ursache beheben, `so-start`.
 - **Eine Kit-Änderung wirkt nicht:** Die Sandbox muss neu erstellt werden. Außerdem prüfen, ob die Änderung wirklich in `~/.sbx-kit` angekommen ist. Die Kopie im Repository wird nicht automatisch verwendet: `./so-setup` ausführen, dann `so-restart`.
+- **`mise install` scheitert mit Verbindungs- oder 403-Fehlern:** Ein Download-Host ist gesperrt. `sbx policy log` nennt ihn. Freigeben wie in [Weitere Hosts freigeben](#weitere-hosts-freigeben) beschrieben, dann `so-restart`.
 - **Der Provider zeigt keine Modelle:** `sbx policy log` auf gesperrte Hosts prüfen, und ob `providerId`, `providerHost` und die Schlüssel in `secrets` und `bindings` zusammenpassen.
 - **Das Plugin fehlt in der TUI:** `opencode plugin list` und `cli.json` prüfen. Ohne Anzeige trotz Eintrag: Hat der Key die Berechtigung `manage`?
 
@@ -654,6 +709,7 @@ Mit `sbx` auf macOS getestet (Sandbox erstellt, opencode gestartet, Requesty-Mod
 
 - Die Scripts `so-setup`, `so-init`, `so-start`, `so-restart` und `so-remove`: Sie sind nur mit einem Ersatz-`sbx` und simulierten Home-Verzeichnissen unter Linux getestet, nicht mit dem echten `sbx` und nicht auf macOS. Sie nutzen nur bash-3.2-kompatible Mittel und kein `readlink -f`, damit sie auch mit der bash von macOS laufen. Offen ist vor allem, ob `sbx env run -- "exec opencode <parameter>"` den String unverändert an `bash -lc` übergibt, und wie die Ausgabe von `sbx policy ls` genau aussieht.
 - Relative Projekt-Kits (`./.sbx/...`) und Git- oder OCI-Quellen in der Projektdatei, auch `kit.allowedSources`.
+- Ob `install.allow` eines Projekt-Kits auch für den Install-Hook von `project-tools` gilt (Abschnitt 3, „Weitere Hosts freigeben“). Wahrscheinlich führt sbx die Regeln aller Kits zusammen. Bestätigt ist das nicht. Reicht es nicht, den Host stattdessen in `project-tools.yaml` eintragen.
 - Das Veröffentlichen (Abschnitt 6): `git+https://…#ref=…&dir=…` als Kit-Quelle, und `docker buildx build` für ein Kit ohne Dockerfile. Laut Spezifikation darf ein Mixin ohne Recipe ein reines Descriptor-Image ergeben. Ein privates Git-Repository und `git+ssh` sind nicht getestet.
 - Das Zusammenführen von `secrets`, `bindings` und `env`, wenn sie in beiden Dateien stehen. Die Tabelle in Abschnitt 1 folgt der sbx-Doku (verschachtelte Maps werden je Schlüssel zusammengeführt). Im Beispiel stehen `secrets` und `bindings` nur im Projekt.
 - Warum die Sandbox mit einem nicht passenden Schlüssel in `secrets` oder einer abweichenden `providerId` trotzdem funktionierte. Der Test lief mit Secrets aus früheren Läufen im Speicher, und nach dem Löschen wurde er nicht wiederholt. Möglich ist, dass der Proxy über das globale Binding (Domain) zuordnet und nicht über den Service-Namen. Das ist eine Vermutung. Bis zur Klärung gilt die Regel aus Abschnitt 3 weiter, weil sie die sichere Wahl ist.

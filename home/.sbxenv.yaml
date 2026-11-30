@@ -37,7 +37,7 @@ args:
   sandboxName:
     default: sandbox
     description: Sandbox name. Also names the history directory
-    pattern: '^[A-Za-z0-9]+([._-][A-Za-z0-9]+)*$'
+    pattern: '^[A-Za-z0-9]+([.-][A-Za-z0-9]+)*$'
   providerId:
     default: ""
     description: Provider ID in opencode and service name of the sbx secret (set by the project)
