@@ -16,7 +16,7 @@ Eine Docker Sandbox löst einen Teil davon. Die Einrichtung pro Projekt ist aber
 
 - **Netz gesperrt.** Aus der Sandbox sind nur einzelne, ausdrücklich freigegebene Hosts erreichbar.
 - **Keine API-Keys in der Sandbox.** Die Keys bleiben auf dem Host, z. B. in 1Password. Die Sandbox sieht nur einen Platzhalter. Der Proxy des Hosts setzt den echten Key ein, und nur für den freigegebenen Provider-Host.
-- **Historie auf dem Host.** Die opencode-Sessions liegen unter `~/.sandkasten/history/`. Du kannst sie auswerten, und sie überstehen das Neuaufsetzen der Sandbox.
+- **Historie auf dem Host.** Die opencode-Sessions liegen unter `~/.sandkasten/history/` (bzw. `$XDG_STATE_HOME/sandkasten/history/`, wenn `XDG_STATE_HOME` gesetzt ist). Du kannst sie auswerten, und sie überstehen das Neuaufsetzen der Sandbox.
 - **Jeder Provider.** Jede OpenAI-kompatible API funktioniert. Die Modellliste wird dynamisch abgefragt, du musst die Modelle nicht in der `opencode.json` aufzählen.
 - **Dev-Tools pro Projekt.** Java, Node, Python, Gradle, Rust … stehen in einer `mise.sandbox.toml` und werden einmal beim Erstellen installiert.
 - **Wenig Konfiguration im Projekt.** Alles Gemeinsame liegt zentral im Home-Verzeichnis. Ein Projekt braucht nur eine `sbxenv.yaml` und optional eine `mise.sandbox.toml`.

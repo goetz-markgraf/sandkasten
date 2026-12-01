@@ -2,8 +2,8 @@
 # Sets up the host for Sandkasten:
 #  1. checks that sbx is installed (otherwise stops here) and applies the
 #     one-time sbx settings (asks first, they are global for the whole machine),
-#  2. copies the known files and directories of home/ into $HOME (asks before
-#     replacing),
+#  2. renders and installs ~/.sbxenv.yaml, the templates, kits and runtime
+#     directories (honoring XDG_*_HOME when set, otherwise ~/.sandkasten),
 #  3. installs the scripts of bin/ into ~/bin or ~/.local/bin.
 # Afterwards `sk-init` can set up the first project directory.
 set -euo pipefail
@@ -12,19 +12,18 @@ root_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)"
 src_home="$root_dir/home"
 src_bin="$root_dir/bin"
 
-# The only entries that are copied from home/ and bin/. Anything else in the
+# The only entries that are installed from home/ and bin/. Anything else in the
 # repository is ignored.
-home_files=(.sbxenv.yaml .sandkasten/templates/sbxenv.yaml)
-home_dirs=(.sandkasten/kits)
+src_sbxenv="$src_home/.sbxenv.yaml"
+src_template="$src_home/.sandkasten/templates/sbxenv.yaml"
+src_kits="$src_home/.sandkasten/kits"
 scripts=(sk-init sk-start sk-restart sk-remove)
 
 [ -n "${HOME:-}" ] || { echo "HOME is not set." >&2; exit 1; }
-for entry in "${home_files[@]}"; do
-  [ -f "$src_home/$entry" ] || { echo "Missing: $src_home/$entry" >&2; exit 1; }
+for entry in "$src_sbxenv" "$src_template"; do
+  [ -f "$entry" ] || { echo "Missing: $entry" >&2; exit 1; }
 done
-for entry in "${home_dirs[@]}"; do
-  [ -d "$src_home/$entry" ] || { echo "Missing: $src_home/$entry" >&2; exit 1; }
-done
+[ -d "$src_kits" ] || { echo "Missing: $src_kits" >&2; exit 1; }
 for entry in "${scripts[@]}"; do
   [ -f "$src_bin/$entry" ] || { echo "Missing: $src_bin/$entry" >&2; exit 1; }
 done
@@ -32,6 +31,77 @@ if [ "$(cd "$HOME" && pwd -P)" = "$src_home" ]; then
   echo "HOME points to $src_home, nothing to do." >&2
   exit 1
 fi
+
+# Per XDG Base Directory spec, relative paths in XDG_*_HOME must be ignored.
+# When an XDG_*_HOME variable is unset, empty, or not absolute, fall back to
+# ~/.sandkasten (or ~/.config for opencode's host config).
+xdg_dir() {
+  local val="$1" subdir="$2" fallback="$3"
+  case "$val" in
+    /*) printf '%s/%s\n' "${val%/}" "$subdir" ;;
+    *)  printf '%s\n' "$fallback" ;;
+  esac
+}
+
+sk_config_dir="$(xdg_dir "${XDG_CONFIG_HOME:-}" "sandkasten" "$HOME/.sandkasten")"
+sk_data_dir="$(xdg_dir "${XDG_DATA_HOME:-}" "sandkasten" "$HOME/.sandkasten")"
+sk_state_dir="$(xdg_dir "${XDG_STATE_HOME:-}" "sandkasten" "$HOME/.sandkasten")"
+sk_cache_dir="$(xdg_dir "${XDG_CACHE_HOME:-}" "sandkasten" "$HOME/.sandkasten")"
+opencode_config_dir="$(xdg_dir "${XDG_CONFIG_HOME:-}" "opencode" "$HOME/.config/opencode")"
+
+sk_templates_dir="$sk_config_dir/templates"
+sk_kits_dir="$sk_data_dir/kits"
+sk_history_dir="$sk_state_dir/history"
+sk_config_stage_dir="$sk_cache_dir/config-stage"
+
+# Validate paths that are embedded inside single-quoted shell or YAML in ~/.sbxenv.yaml.
+for dir_path in "$sk_kits_dir" "$sk_history_dir" "$sk_config_stage_dir" "$opencode_config_dir"; do
+  case "$dir_path" in
+    *"'"*|*$'\n'*)
+      echo "Unsupported character (single quote or newline) in target path: $dir_path" >&2
+      exit 1
+      ;;
+  esac
+done
+
+display_path() {
+  local p="$1"
+  if [ "$p" = "$HOME" ]; then
+    printf '~\n'
+  elif [[ "$p" == "$HOME/"* ]]; then
+    printf '~/%s\n' "${p#"$HOME/"}"
+  else
+    printf '%s\n' "$p"
+  fi
+}
+
+tmp_dir="$(mktemp -d)"
+trap 'rm -rf "$tmp_dir"' EXIT
+
+# Render ~/.sbxenv.yaml with resolved absolute paths because sbx does not
+# expand ~ or environment variables in kit paths or additionalWorkspaces.
+rendered_sbxenv="$tmp_dir/.sbxenv.yaml"
+awk \
+  -v kits="$sk_kits_dir" \
+  -v history="$sk_history_dir" \
+  -v stage="$sk_config_stage_dir" \
+  -v opencode_cfg="$opencode_config_dir" '
+  function subst(s, pat, rep,    out, i) {
+    out = ""
+    while ((i = index(s, pat)) > 0) {
+      out = out substr(s, 1, i - 1) rep
+      s = substr(s, i + length(pat))
+    }
+    return out s
+  }
+  {
+    $0 = subst($0, "<SK_KITS_DIR>", kits)
+    $0 = subst($0, "<SK_HISTORY_DIR>", history)
+    $0 = subst($0, "<SK_CONFIG_STAGE_DIR>", stage)
+    $0 = subst($0, "<OPENCODE_CONFIG_DIR>", opencode_cfg)
+    print
+  }
+' "$src_sbxenv" > "$rendered_sbxenv"
 
 ask() {
   local answer
@@ -127,16 +197,13 @@ else
 fi
 
 echo
-echo "Copying home/ to $HOME"
-for entry in "${home_files[@]}"; do
-  install_entry "$src_home/$entry" "$HOME/$entry" "~/$entry" 644
-done
-# All kits count as one unit: replacing ~/.sandkasten/kits replaces every kit in it,
-# also kits that exist only there.
-for entry in "${home_dirs[@]}"; do
-  install_entry "$src_home/$entry" "$HOME/$entry" "~/$entry/" 644
-done
-mkdir -p "$HOME/.sandkasten/history"
+echo "Installing configuration, templates, and kits"
+install_entry "$rendered_sbxenv" "$HOME/.sbxenv.yaml" "~/.sbxenv.yaml" 644
+install_entry "$src_template" "$sk_templates_dir/sbxenv.yaml" "$(display_path "$sk_templates_dir/sbxenv.yaml")" 644
+# All kits count as one unit: replacing the kits directory replaces every kit
+# in it, also kits that exist only there.
+install_entry "$src_kits" "$sk_kits_dir" "$(display_path "$sk_kits_dir")/" 644
+mkdir -p "$sk_history_dir" "$sk_config_stage_dir"
 
 in_path() {
   case ":$PATH:" in *":$1:"*|*":$1/:"*) return 0 ;; *) return 1 ;; esac

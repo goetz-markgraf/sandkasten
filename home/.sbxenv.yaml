@@ -68,9 +68,11 @@ args:
     pattern: '^[A-Za-z0-9._/@:-]*$'
 
 # Runs on the host and needs approval in the plan. Safe to run repeatedly.
-# ${{ env.fileDir }} is the directory of this file, i.e. the home directory
-# (sbx does not expand ~ or $HOME). The config stage is the allowlist for what
-# the sandbox sees of the host's opencode config: only cli.json and themes/.
+# sk-setup substitutes the <SK_*> and <OPENCODE_CONFIG_DIR> placeholders with
+# the resolved paths (honoring XDG_*_HOME when set, otherwise ~/.sandkasten and
+# ~/.config/opencode), because sbx does not expand ~ or environment variables.
+# The config stage is the allowlist for what the sandbox sees of the host's
+# opencode config: only cli.json and themes/.
 lifecycle:
   initialize:
     - name: Prepare history dir and stage opencode config
@@ -81,12 +83,12 @@ lifecycle:
           echo "use --env-arg sandboxName=<x> instead of --name" >&2
           exit 1
         fi
-        home='${{ env.fileDir }}'
-        root="$home/.sandkasten/history"
-        src="$home/.config/opencode"
+        history_root='<SK_HISTORY_DIR>'
+        stage_root='<SK_CONFIG_STAGE_DIR>'
+        src='<OPENCODE_CONFIG_DIR>'
         name='${{ env.args.sandboxName }}'
-        stage="$root/.config-stage/$name"
-        mkdir -p "$root/$name" "$stage"
+        stage="$stage_root/$name"
+        mkdir -p "$history_root/$name" "$stage"
         chmod -R u+w "$stage"
         find "$stage" -mindepth 1 -maxdepth 1 -exec rm -rf {} +
         for entry in cli.json themes; do
@@ -95,15 +97,15 @@ lifecycle:
         exit 0
       timeout: 1m
 
-# Relative kit paths resolve from the directory of the file that declares
-# them, so ./.sandkasten/kits is ~/.sandkasten/kits here.
+# sk-setup replaces <SK_KITS_DIR> with the absolute kits path
+# ($XDG_DATA_HOME/sandkasten/kits if set, otherwise ~/.sandkasten/kits).
 kits:
   - docker.io/sbx/shell:latest
   - docker.io/sbx/opencode-mixin:latest
   - docker.io/sbx/mise:latest
-  - ./.sandkasten/kits/project-tools
-  - ./.sandkasten/kits/opencode-config
-  - source: ./.sandkasten/kits/llm-provider
+  - <SK_KITS_DIR>/project-tools
+  - <SK_KITS_DIR>/opencode-config
+  - source: <SK_KITS_DIR>/llm-provider
     args:
       id: "${{ env.args.providerId }}"
       name: "${{ env.args.providerName }}"
@@ -114,15 +116,15 @@ kits:
       defaultModel: "${{ env.args.defaultModel }}"
 
 # No secrets and bindings here: they depend on the provider and belong to the
-# project (see example/sbxenv.yaml). The llm-provider kit needs its credential,
-# so a project without secrets/bindings cannot start.
+# project (see home/.sandkasten/templates/sbxenv.yaml). The llm-provider kit
+# needs its credential, so a project without secrets/bindings cannot start.
 
 # One history directory per sandbox: opencode runs its own server with its own
 # SQLite database, so sandboxes must not share one.
 additionalWorkspaces:
-  - path: ${{ env.fileDir }}/.sandkasten/history/${{ env.args.sandboxName }}
+  - path: <SK_HISTORY_DIR>/${{ env.args.sandboxName }}
     target: /home/agent/.local/share/opencode
   # Read-only. The target must match kits/opencode-config.
-  - path: ${{ env.fileDir }}/.sandkasten/history/.config-stage/${{ env.args.sandboxName }}
+  - path: <SK_CONFIG_STAGE_DIR>/${{ env.args.sandboxName }}
     target: /home/agent/.host-config/opencode
     readOnly: true

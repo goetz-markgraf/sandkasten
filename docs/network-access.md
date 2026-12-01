@@ -8,7 +8,7 @@ Freigaben stehen immer in einem Kit (`network-policy@1`) oder in der Host-Richtl
 | ----- | --- | -------- |
 | Ein Projekt braucht Download-Hosts für seine mise-Tools (nur beim Erstellen) | **Projekt-Kit** mit `install.allow` (siehe [Projekt-Kit anlegen](#projekt-kit-anlegen)) | dieses Projekt |
 | Ein Projekt braucht einen Host dauerhaft, z. B. eine API oder Doku | **Projekt-Kit** mit `runtime.allow` | dieses Projekt |
-| Alle Projekte brauchen den Host | `install.allow` oder `runtime.allow` in `~/.sandkasten/kits/project-tools/project-tools.yaml` (im Repository: `home/.sandkasten/kits/…`), dann `./sk-setup` | alle Projekte |
+| Alle Projekte brauchen den Host | `install.allow` oder `runtime.allow` in `project-tools/project-tools.yaml` (im Repository: `home/.sandkasten/kits/…`, installiert unter `~/.sandkasten/kits/` bzw. `$XDG_DATA_HOME/sandkasten/kits/`), dann `./sk-setup` | alle Projekte |
 | Schnell ausprobieren | `sbx policy allow network --sandbox <name> <host>` | nur diese Sandbox, dauerhaft, nicht im Projekt gespeichert |
 
 ## Projekt-Kit anlegen

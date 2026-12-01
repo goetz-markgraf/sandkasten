@@ -1,9 +1,25 @@
 #!/usr/bin/env bash
 # Sets up the current directory for a sandbox: creates sbxenv.yaml from the
-# template in ~/.sandkasten/templates with a new sandbox name.
+# template ($XDG_CONFIG_HOME/sandkasten/templates if set, otherwise
+# ~/.sandkasten/templates) with a new sandbox name.
 set -euo pipefail
 
-template="$HOME/.sandkasten/templates/sbxenv.yaml"
+[ -n "${HOME:-}" ] || { echo "HOME is not set." >&2; exit 1; }
+
+# Per XDG Base Directory spec, relative paths in XDG_*_HOME must be ignored.
+xdg_dir() {
+  local val="$1" subdir="$2" fallback="$3"
+  case "$val" in
+    /*) printf '%s/%s\n' "${val%/}" "$subdir" ;;
+    *)  printf '%s\n' "$fallback" ;;
+  esac
+}
+
+sk_config_dir="$(xdg_dir "${XDG_CONFIG_HOME:-}" "sandkasten" "$HOME/.sandkasten")"
+sk_data_dir="$(xdg_dir "${XDG_DATA_HOME:-}" "sandkasten" "$HOME/.sandkasten")"
+
+template="$sk_config_dir/templates/sbxenv.yaml"
+kits_dir="$sk_data_dir/kits"
 pattern='^[A-Za-z0-9]+([.-][A-Za-z0-9]+)*$'
 
 [ -f "$template" ] || { echo "Template missing: $template (run sk-setup first)" >&2; exit 1; }
@@ -36,20 +52,25 @@ if [ -e sbxenv.yaml ] || [ -L sbxenv.yaml ]; then
 fi
 
 # Sets the default of args.sandboxName (quoted, so that names like `true` or
-# `123` stay strings) and replaces the placeholder <HOME> in the kit paths
-# with the home directory (sbx resolves neither ~ nor $HOME there).
+# `123` stay strings) and replaces <SK_KITS_DIR> (and legacy <HOME>) in the
+# kit paths with absolute paths (sbx resolves neither ~ nor $HOME there).
 tmp="$(mktemp sbxenv.yaml.XXXXXX)"
 trap 'rm -f "$tmp"' EXIT
-awk -v name="$name" -v home="$HOME" '
+awk -v name="$name" -v home="$HOME" -v kits="$kits_dir" '
+  function subst(s, pat, rep,    out, i) {
+    out = ""
+    while ((i = index(s, pat)) > 0) {
+      out = out substr(s, 1, i - 1) rep
+      s = substr(s, i + length(pat))
+    }
+    return out s
+  }
   /^  sandboxName:/ { in_arg = 1 }
   in_arg && /^    default:/ { print "    default: \"" name "\""; in_arg = 0; done = 1; next }
   {
-    line = ""
-    while ((i = index($0, "<HOME>")) > 0) {
-      line = line substr($0, 1, i - 1) home
-      $0 = substr($0, i + length("<HOME>"))
-    }
-    print line $0
+    $0 = subst($0, "<SK_KITS_DIR>", kits)
+    $0 = subst($0, "<HOME>", home)
+    print
   }
   END { if (!done) exit 1 }
 ' "$template" > "$tmp" || { echo "Template has no args.sandboxName.default: $template" >&2; exit 1; }

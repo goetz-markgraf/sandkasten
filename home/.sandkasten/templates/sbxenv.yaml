@@ -2,8 +2,9 @@ schemaVersion: "1"
 
 # Project part of the sandbox configuration. Everything shared between
 # projects (agent, base kits, history, host config) comes from
-# ~/.sbxenv.yaml and ~/.sandkasten/kits/. sbx merges both files when it is started
-# without a path argument: run `sbx env run` from this directory.
+# ~/.sbxenv.yaml and the central kits directory ($XDG_DATA_HOME/sandkasten/kits
+# if set, otherwise ~/.sandkasten/kits). sbx merges both files when it is
+# started without a path argument: run `sbx env run` from this directory.
 #
 # This file sits in the workspace root, so sbx mounts it read-only.
 # It must not contain host commands (lifecycle).
@@ -59,16 +60,16 @@ bindings:
 # Projects without Requesty, or without need for it, delete the kit entry
 # and the `requesty-management` entries in secrets and bindings.
 #
-# The kit lives centrally in ~/.sandkasten/kits, but this project opts in. Neither ~
-# nor $HOME nor ${HOME} is resolved here (tested), so use the ABSOLUTE path
-# of your home directory (sk-init replaces <HOME> with it). Alternative that does not
-# depend on a user name: a Git source (needs `sbx settings set
-# kit.allowedSources ...`) or an OCI image:
+# The kit lives centrally ($XDG_DATA_HOME/sandkasten/kits if set, otherwise
+# ~/.sandkasten/kits), but this project opts in. Neither ~ nor $HOME nor ${HOME}
+# is resolved here (tested), so use the ABSOLUTE path (sk-init replaces
+# <SK_KITS_DIR> with it). Alternative that does not depend on a user name: a Git
+# source (needs `sbx settings set kit.allowedSources ...`) or an OCI image:
 #   - source: "git+https://github.com/<ORG>/<REPO>.git#ref=<COMMIT>&dir=requesty-plugin"
 # kits:
-  # - <HOME>/.sandkasten/kits/requesty-plugin
+  # - <SK_KITS_DIR>/requesty-plugin
   # With plugin options:
-  # - source: <HOME>/.sandkasten/kits/requesty-plugin
+  # - source: <SK_KITS_DIR>/requesty-plugin
   #   args:
   #     options: '{"sidebar":{"showKeyName":true},"prompt":{"showKeyName":true}}'
 

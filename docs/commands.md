@@ -49,7 +49,7 @@ sk-remove                      # Sandbox entfernen
 sk-remove --prune-bindings     # zusätzlich die host-globalen Bindings löschen
 ```
 
-Entfernt die Sandbox des aktuellen Verzeichnisses mit `sbx env rm`. Zusätzliche Optionen gehen unverändert an `sbx env rm`. Die Historie unter `~/.sandkasten/history/<name>/` bleibt bestehen. Ohne `sbxenv.yaml` oder `.sbxenv.yaml` im aktuellen Verzeichnis und im Home-Verzeichnis bricht es ab. Zu `--prune-bindings` siehe unten.
+Entfernt die Sandbox des aktuellen Verzeichnisses mit `sbx env rm`. Zusätzliche Optionen gehen unverändert an `sbx env rm`. Die Historie unter `~/.sandkasten/history/<name>/` (bzw. `$XDG_STATE_HOME/sandkasten/history/<name>/`) bleibt bestehen. Ohne `sbxenv.yaml` oder `.sbxenv.yaml` im aktuellen Verzeichnis und im Home-Verzeichnis bricht es ab. Zu `--prune-bindings` siehe unten.
 
 ## Beim ersten Erstellen
 
