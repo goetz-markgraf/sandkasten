@@ -16,7 +16,7 @@ Auf dem Host:
 Typische Fälle:
 
 - **Das Erstellen bricht ab:** Die Ausgabe nennt den Hook und seine Meldung. Danach `sk-remove`, Ursache beheben, `sk-start`.
-- **Eine Kit-Änderung wirkt nicht:** Die Sandbox muss neu erstellt werden. Außerdem prüfen, ob die Änderung wirklich in `~/.sandkasten/kits` angekommen ist. Die Kopie im Repository wird nicht automatisch verwendet: `./sk-setup` ausführen, dann `sk-restart`.
+- **Eine Kit-Änderung wirkt nicht:** Die Sandbox muss neu erstellt werden. Außerdem prüfen, ob die Änderung wirklich im zentralen Kits-Ordner (`~/.sandkasten/kits` bzw. `$XDG_DATA_HOME/sandkasten/kits`) angekommen ist. Die Kopie im Repository wird nicht automatisch verwendet: `./sk-setup` ausführen, dann `sk-restart`.
 - **`mise install` scheitert mit Verbindungs- oder 403-Fehlern:** Ein Download-Host ist gesperrt. `sbx policy log` nennt ihn. Freigeben wie in [Weitere Hosts freigeben](network-access.md) beschrieben, dann `sk-restart`.
 - **Der Provider zeigt keine Modelle:** `sbx policy log` auf gesperrte Hosts prüfen, und ob `providerId`, `providerHost` und die Schlüssel in `secrets` und `bindings` zusammenpassen.
 - **Das Plugin fehlt in der TUI:** `opencode plugin list` und `cli.json` prüfen. Ohne Anzeige trotz Eintrag: Hat der Key die Berechtigung `manage`?

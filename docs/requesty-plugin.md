@@ -8,7 +8,7 @@ Einschalten im Projekt:
 
 ```yaml
 kits:
-  - /Users/<username>/.sandkasten/kits/requesty-plugin
+  - <kits-dir>/requesty-plugin
 
 secrets:
   requesty-management:
@@ -24,14 +24,14 @@ Mit Plugin-Optionen:
 
 ```yaml
 kits:
-  - source: /Users/<username>/.sandkasten/kits/requesty-plugin
+  - source: <kits-dir>/requesty-plugin
     args:
       options: '{"sidebar":{"showKeyName":true},"prompt":{"showKeyName":true}}'
 ```
 
 Hinweise:
 
-- **Absoluter Pfad:** `~`, `$HOME` und `${HOME}` werden in Kit-Pfaden nicht aufgelöst. Es muss der volle Pfad sein. Er enthält deinen Benutzernamen und passt deshalb nicht in ein gemeinsames Projekt. Für ein Team ist eine Veröffentlichung besser ([Kits veröffentlichen](publishing-kits.md)).
+- **Absoluter Pfad:** `~`, `$HOME` und `${HOME}` werden in Kit-Pfaden nicht aufgelöst. `<kits-dir>` steht für den absoluten Pfad zum zentralen Kits-Ordner (`~/.sandkasten/kits` bzw. `$XDG_DATA_HOME/sandkasten/kits`). `sk-init` trägt diesen Pfad automatisch in den auskommentierten Beispielen der Vorlage ein. Er enthält deinen Benutzernamen und passt deshalb nicht in ein gemeinsames Projekt. Für ein Team ist eine Veröffentlichung besser ([Kits veröffentlichen](publishing-kits.md)).
 - **Eigener Service:** Die Management-API (`api-v2.requesty.ai`) ist ein anderer Host als der Router. Sie hat ein eigenes Secret und Binding. Der Key darf derselbe sein, braucht aber die Berechtigung `manage`.
 - **Variablen:** Das Plugin liest `REQUESTY_API_KEY`. Der Modell-Provider nutzt deshalb standardmäßig `LLM_API_KEY`.
 - **Args:** `version`, `options` (JSON-Objekt), `service`, `host`, `envName`.

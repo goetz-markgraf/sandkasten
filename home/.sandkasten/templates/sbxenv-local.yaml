@@ -2,8 +2,9 @@ schemaVersion: "1"
 
 # Project part of the sandbox configuration for a LOCAL model server on the
 # host (ollama, LM Studio, llama.cpp, ...). Created by `sk-init local`.
-# Everything shared between projects comes from ~/.sbxenv.yaml and
-# ~/.sandkasten/kits/; see the default template (sbxenv.yaml) for details.
+# Everything shared between projects comes from ~/.sbxenv.yaml and the central
+# kits directory ($XDG_DATA_HOME/sandkasten/kits if set, otherwise
+# ~/.sandkasten/kits); see the default template (sbxenv.yaml) for details.
 #
 # This file sits in the workspace root, so sbx mounts it read-only.
 # It must not contain host commands (lifecycle).
