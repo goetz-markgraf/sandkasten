@@ -1,8 +1,6 @@
 # Kits veröffentlichen
 
-Ein absoluter Pfad wie `/Users/<username>/.sandkasten/kits/requesty-plugin` gehört in kein gemeinsames Projekt. Dieses Dokument zeigt, wie ein Kit ohne Benutzernamen im Pfad zu den Projekten kommt.
-
-Ein absoluter Pfad wie `/Users/<username>/.sandkasten/kits/requesty-plugin` gehört in kein gemeinsames Projekt. Mit einer Veröffentlichung steht in der Projektdatei stattdessen eine URL oder Referenz, die für alle gleich ist. Es gibt zwei Wege:
+Ein absoluter Pfad in den zentralen Kits-Ordner (unter `~/.sandkasten/kits/requesty-plugin` bzw. `$XDG_DATA_HOME/sandkasten/kits/requesty-plugin`) gehört in kein gemeinsames Projekt. Mit einer Veröffentlichung steht in der Projektdatei stattdessen eine URL oder Referenz, die für alle gleich ist. Es gibt zwei Wege:
 
 |                      | GitHub (Git)                   | Docker Hub (OCI-Image)               |
 | -------------------- | ------------------------------ | ------------------------------------ |
@@ -87,7 +85,7 @@ Der Repository-Name auf Docker Hub ist der Kit-Name. Er sollte zum Verzeichnisna
 
 ## Danach
 
-- **Die zentralen Kits** können genauso aus Git oder Docker Hub kommen. Dann entfällt das Kopieren nach `~/.sandkasten/kits`, und `~/.sbxenv.yaml` enthält URLs statt `./.sandkasten/kits/...`. Das ist möglich, aber nicht getestet.
+- **Die zentralen Kits** können genauso aus Git oder Docker Hub kommen. Dann entfällt das Kopieren in den zentralen Kits-Ordner (`~/.sandkasten/kits` bzw. `$XDG_DATA_HOME/sandkasten/kits`), und `home/.sbxenv.yaml` enthält URLs statt `<SK_KITS_DIR>/...`. Das ist möglich, aber nicht getestet.
 - **Aktualisieren:** Kit ändern, neuen Commit oder Tag veröffentlichen, die Referenz im Projekt anpassen, dann `sbx env rm` und `sbx env run`. Eine bestehende Sandbox behält die Fassung, mit der sie erstellt wurde.
 - **Lokal testen,** bevor du veröffentlichst: den Pfad des Kit-Verzeichnisses in `kits:` eintragen. Auf die URL umstellen, wenn es läuft.
 - **Vertrauen:** Ein veröffentlichtes Kit läuft bei jedem, der es einträgt, mit Install-Hooks (teils als root) in dessen Sandbox. Das Repository oder die Registry sollte euch gehören. Commit oder Digest festlegen und Änderungen prüfen, bevor die Referenz angehoben wird.

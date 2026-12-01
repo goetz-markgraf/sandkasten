@@ -9,8 +9,8 @@ Ein Kit bündelt Tools, Netzfreigaben, Credentials und Startbefehle. Es ist ein 
 | Ort                               | Eintrag in `kits:`                                                       | Wann                                                                                 |
 | --------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
 | **Im Projekt**                    | `./.sbx/mein-kit` (relativ zur `sbxenv.yaml`)                            | Nur dieses Projekt braucht es. Es wandert mit dem Projekt ins Git.                   |
-| **Zentral, für alle**             | `./.sandkasten/kits/mein-kit`, nutzbar nur in `~/.sbxenv.yaml`                   | Alle Projekte brauchen es. Der Agent kann es nicht ändern.                           |
-| **Zentral, pro Projekt optional** | absoluter Pfad `/Users/<username>/.sandkasten/kits/mein-kit` in der Projektdatei | Nur du nutzt es, aber nicht in jedem Projekt. Beispiel: `requesty-plugin`.           |
+| **Zentral, für alle**             | `<SK_KITS_DIR>/mein-kit` in `home/.sbxenv.yaml` (`sk-setup` ersetzt es in `~/.sbxenv.yaml` durch den absoluten Pfad unter `~/.sandkasten/kits/` bzw. `$XDG_DATA_HOME/sandkasten/kits/`) | Alle Projekte brauchen es. Der Agent kann es nicht ändern.                           |
+| **Zentral, pro Projekt optional** | absoluter Pfad `<kits-dir>/mein-kit` (`~/.sandkasten/kits/mein-kit` bzw. `$XDG_DATA_HOME/sandkasten/kits/mein-kit`) in der Projektdatei | Nur du nutzt es, aber nicht in jedem Projekt. Beispiel: `requesty-plugin`.           |
 | **Geteilt**                       | Git-URL oder OCI-Referenz in der Projektdatei                            | Ein Team teilt es, ohne Benutzernamen im Pfad. Anleitung: „Ein Kit veröffentlichen“. |
 
 Beispiele:
@@ -21,7 +21,7 @@ kits:
   - source: ./.sbx/anderes-kit
     args:
       flag: wert
-  - /Users/<username>/.sandkasten/kits/requesty-plugin
+  - <kits-dir>/requesty-plugin # absoluter Pfad zu ~/.sandkasten/kits bzw. $XDG_DATA_HOME/sandkasten/kits
   - source: "git+https://github.com/<name>/<project>&dir=mein-kit"
   - docker.io/<namespace>/tool:1.0.0
 ```
