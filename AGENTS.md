@@ -4,12 +4,12 @@ Template/tooling that runs opencode inside a Docker Sandbox (`sbx`). It is confi
 
 ## Layout
 
-- `sk-setup`: one-time host installer. It copies a fixed allowlist from `home/` to `~` and `bin/*` to `~/bin` or `~/.local/bin`. If you add a file to `home/` or `bin/`, also add it to the `home_files`, `home_dirs` or `scripts` arrays in `sk-setup`, or it is never installed.
+- `sk-setup`: one-time host installer. It renders and installs `~/.sbxenv.yaml`, installs templates, kits, and runtime dirs (honoring `XDG_CONFIG_HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, `XDG_CACHE_HOME` when set to an absolute path, otherwise falling back to `~/.sandkasten`), and installs `bin/*` to `~/bin` or `~/.local/bin`. If you add a file to `home/` or `bin/`, also wire it up in `sk-setup` (e.g. the `scripts` array), or it is never installed.
 - `bin/sk-{init,start,restart,remove}`: thin wrappers around `sbx env run` and `sbx env rm`. They must run from the project dir and refuse to run in `$HOME`.
-- `home/`: template of the user's home dir.
-  - `home/.sbxenv.yaml`: central defaults, including the only host command (`lifecycle.initialize`).
+- `home/`: source templates for the host setup.
+  - `home/.sbxenv.yaml`: central defaults, including the only host command (`lifecycle.initialize`). `sk-setup` substitutes `<SK_KITS_DIR>`, `<SK_HISTORY_DIR>`, `<SK_CONFIG_STAGE_DIR>`, and `<OPENCODE_CONFIG_DIR>` with the resolved absolute paths because `sbx` does not expand `~` or env vars.
   - `home/.sandkasten/kits/{llm-provider,opencode-config,project-tools,requesty-plugin}/<name>.yaml`: kits. The descriptor file name must equal the directory name.
-  - `home/.sandkasten/templates/sbxenv.yaml`: source for `sk-init`. Its `<HOME>` placeholder is substituted with the real home dir, because sbx does not expand `~` or `$HOME` in kit paths.
+  - `home/.sandkasten/templates/sbxenv.yaml`: source for `sk-init`. Its `<SK_KITS_DIR>` placeholder (and legacy `<HOME>`) is substituted with the resolved absolute kits path, because sbx does not expand `~` or `$HOME` in kit paths.
 - `docs/`: German user documentation, linked from `README.md`.
 - `/sbxenv.yaml` at the repo root is gitignored and machine-specific (it is this repo's own sandbox config, with an absolute `/Users/dragon/...` kit path). Don't commit it or treat it as a template.
 
@@ -37,4 +37,3 @@ Template/tooling that runs opencode inside a Docker Sandbox (`sbx`). It is confi
 ## Known stale spots
 
 - `README.md` links `docs/testing-status.md`, which doesn't exist.
-- Comments in `home/.sbxenv.yaml` mention `example/sbxenv.yaml`, which doesn't exist. The template is `home/.sandkasten/templates/sbxenv.yaml`.
