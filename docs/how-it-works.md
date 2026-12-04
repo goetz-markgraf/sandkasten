@@ -85,7 +85,7 @@ Kits haben kein Dockerfile. Alles steht im Descriptor (`<name>.yaml`).
 ## Hintergründe
 
 - **Credential:** Die Sandbox sieht nur einen Platzhalter in `LLM_API_KEY` (mit dem Plugin-Kit auch in `REQUESTY_API_KEY`). Der Host-Proxy setzt den echten Key nur für den Provider-Host.
-- **Netz:** Standard ist „alles gesperrt“. Zur Laufzeit offen sind der API-Host, die Doku-Hosts aus `project-tools` und die Hosts des opencode-Mixins. Die Download-Hosts für die Tools sind nur während `mise install` beim Erstellen offen.
+- **Netz:** Standard ist „alles gesperrt“. Zur Laufzeit offen sind der API-Host, die Doku-Hosts und GitHub (`github.com`, `api.github.com`) aus `project-tools` und die Hosts des opencode-Mixins. Die Download-Hosts für die Tools sind nur während `mise install` beim Erstellen offen.
 - **mise:** `MISE_OVERRIDE_CONFIG_FILENAMES=mise.sandbox.toml` steht im Container-Env, mise liest nur diese Datei. Der Install-Hook führt einmal `mise trust` aus. Das Docker-Kit `sbx/mise` trägt dagegen `MISE_TRUSTED_CONFIG_PATHS="/"` in die `~/.bashrc` ein. In interaktiven Shells vertraut mise damit jeder Datei. Das lässt sich hier nicht ändern.
 - **opencode-Config:** Der Host-Befehl kopiert aus `~/.config/opencode` nur `cli.json` und `themes/` nach `~/.sandkasten/history/.config-stage/<name>/`. Der Ordner ist read-only nach `~/.host-config/opencode` gemountet. `opencode-config` kopiert bei jedem Start nach `~/.config/opencode`. Nicht kopiert werden:
   - `AGENTS.md`, `agents/`, `commands/`, `skills/`: Host-Anweisungen (Mac, Nix usw.) wären in der Sandbox falsch. Das Projekt bringt seine eigenen mit.
