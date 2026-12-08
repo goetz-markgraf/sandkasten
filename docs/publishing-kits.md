@@ -23,7 +23,8 @@ Die Kits von Sandkasten enthalten keine Secrets, nur Hostnamen und Skripte. Sie 
    ```text
    sandkasten-kits/
    ├── requesty-plugin/requesty-plugin.yaml
-   ├── llm-provider/llm-provider.yaml
+   ├── llm-provider-remote/llm-provider-remote.yaml
+   ├── llm-provider-local/llm-provider-local.yaml
    ├── opencode-config/opencode-config.yaml
    └── project-tools/project-tools.yaml
    ```

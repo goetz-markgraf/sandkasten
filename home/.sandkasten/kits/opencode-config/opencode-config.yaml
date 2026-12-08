@@ -13,7 +13,7 @@ capabilities:
         # The source is mounted read-only by ~/.sbxenv.yaml (additionalWorkspaces,
         # target must match). lifecycle.initialize in ~/.sbxenv.yaml stages only the allowlisted names there.
         # opencode.json and plugins/ are deliberately not copied: the provider
-        # comes from llm-provider.
+        # comes from llm-provider-remote or llm-provider-local.
         - command: |
             src=/home/agent/.host-config/opencode
             dst="$HOME/.config/opencode"

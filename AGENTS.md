@@ -8,8 +8,8 @@ Template/tooling that runs opencode inside a Docker Sandbox (`sbx`). It is confi
 - `bin/sk-{init,start,restart,remove}`: thin wrappers around `sbx env run` and `sbx env rm`. They must run from the project dir and refuse to run in `$HOME`.
 - `home/`: template of the user's home dir.
   - `home/.sbxenv.yaml`: central defaults, including the only host command (`lifecycle.initialize`).
-  - `home/.sandkasten/kits/{llm-provider,opencode-config,project-tools,requesty-plugin}/<name>.yaml`: kits. The descriptor file name must equal the directory name.
-  - `home/.sandkasten/templates/sbxenv.yaml`: source for `sk-init`. Its `<HOME>` placeholder is substituted with the real home dir, because sbx does not expand `~` or `$HOME` in kit paths.
+  - `home/.sandkasten/kits/{llm-provider-remote,llm-provider-local,opencode-config,project-tools,requesty-plugin}/<name>.yaml`: kits. The descriptor file name must equal the directory name.
+  - `home/.sandkasten/templates/sbxenv.yaml` (and `sbxenv-local.yaml` for `sk-init local`): source for `sk-init`. Its `<HOME>` placeholder is substituted with the real home dir, because sbx does not expand `~` or `$HOME` in kit paths.
 - `docs/`: German user documentation, linked from `README.md`.
 - `/sbxenv.yaml` at the repo root is gitignored and machine-specific (it is this repo's own sandbox config, with an absolute `/Users/dragon/...` kit path). Don't commit it or treat it as a template.
 
@@ -17,6 +17,7 @@ Template/tooling that runs opencode inside a Docker Sandbox (`sbx`). It is confi
 
 - Docs and README are in German. YAML and bash comments, and script messages, are in English. Keep each in its language.
 - Everything shared between projects belongs in `home/` (it is later copies to the host, outside the workspace, so the agent can't edit it). The project's `sbxenv.yaml` stays minimal. Don't move host commands (`lifecycle.initialize`) into the project file or project kits. That is a deliberate security boundary.
+- `~/.sbxenv.yaml` picks the kit `llm-provider-${{ env.args.providerKind }}` (`remote` default, `local` for plain-HTTP servers without credential). Both kits must keep the same arg names, because one `args:` block feeds either.
 - Never put provider, secret or binding config in `home/.sbxenv.yaml`. Those are per project.
 - `sbxenv.yaml` merge rules:
   - `name` is only allowed in the project file.

@@ -1,0 +1,56 @@
+schemaVersion: "1"
+
+# Project part of the sandbox configuration for a LOCAL model server on the
+# host (ollama, LM Studio, llama.cpp, ...). Created by `sk-init local`.
+# Everything shared between projects comes from ~/.sbxenv.yaml and
+# ~/.sandkasten/kits/; see the default template (sbxenv.yaml) for details.
+#
+# This file sits in the workspace root, so sbx mounts it read-only.
+# It must not contain host commands (lifecycle).
+
+# Required: `name` cannot be set in ~/.sbxenv.yaml.
+name: ${{ env.args.sandboxName }}
+
+args:
+  sandboxName:
+    default: sandbox-template
+  # Selects the kit llm-provider-local: plain HTTP, no credential.
+  providerKind:
+    default: local
+  providerId:
+    default: ollama
+  providerName:
+    default: Ollama
+  # host.docker.internal is the machine that runs sbx. If the sandbox cannot
+  # reach a server that listens only on 127.0.0.1, bind it to all interfaces
+  # (ollama: OLLAMA_HOST=0.0.0.0).
+  providerHost:
+    default: host.docker.internal
+  # Only this port is opened. ollama 11434, LM Studio 1234, llama.cpp 8080, vLLM 8000.
+  providerPort:
+    default: "11434"
+  providerBasePath:
+    default: /v1
+  # Optional: model ID without provider prefix. Empty selects the first model
+  # the server lists.
+  defaultModel:
+    default: ""
+
+# No secrets and no bindings: over plain HTTP the sbx proxy injects nothing and
+# local servers ignore the key. The plugin sends the fixed key "local". To use
+# another one, set it here (visible to the agent, so never a real secret):
+#
+# env:
+#   LLM_API_KEY: some-string
+
+# Optional project-specific kits (appended to the central ones). Paths are
+# relative to this file. Keep project kits small: they are writable by the
+# agent, so review changes with `git diff` and `sbx env plan`.
+#
+# kits:
+#   - ./.sbx/my-kit
+
+# Optional project-specific environment variables:
+#
+# env:
+#   JAVA_TOOL_OPTIONS: -Xmx1g

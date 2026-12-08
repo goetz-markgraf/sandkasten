@@ -1,0 +1,121 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+displayName: OpenAI-compatible local LLM server for opencode
+description: Plain-HTTP egress to one local model server on the host (ollama, LM Studio, ...) and an opencode plugin that lists its models. No credential, the proxy injects nothing over HTTP.
+
+kind: mixin
+version: "1.0.0"
+
+# Same args as llm-provider-remote: ~/.sbxenv.yaml selects one of the two kits
+# by providerKind and passes the same arg set to either.
+args:
+  id:
+    required: true
+    pattern: '^[a-z0-9-]+$'
+    description: Provider ID in opencode
+  host:
+    required: true
+    pattern: '^[a-z0-9.-]+$'
+    description: Host of the model server. host.docker.internal is the host running sbx
+  port:
+    default: "11434"
+    pattern: '^[1-9][0-9]{0,4}$'
+    description: TCP port of the model server (ollama 11434, LM Studio 1234); the only port opened for egress
+  name:
+    default: ""
+    pattern: '^[A-Za-z0-9 ._-]*$'
+    description: Display name in opencode; empty uses the provider ID
+  basePath:
+    default: /v1
+    pattern: '^/[A-Za-z0-9/_-]*$'
+    description: Path of the OpenAI-compatible API on the host
+  envName:
+    default: LLM_API_KEY
+    pattern: '^[A-Z_][A-Z0-9_]*$'
+    description: Variable the plugin reads the API key from. Not a secret. Unset means the key "local"; a project sets another one under `env:` in sbxenv.yaml
+  defaultModel:
+    default: ""
+    pattern: '^[A-Za-z0-9._/@:-]*$'
+    description: Optional model ID (without provider prefix) to preselect; empty selects the first model the server lists
+
+capabilities:
+  # Seen from the sandbox, the host service counts as localhost, so allow both
+  # names. No credential@1: over plain HTTP the proxy cannot inject anything.
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - localhost:${{ kit.args.port }}
+          - ${{ kit.args.host }}:${{ kit.args.port }}
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      startup:
+        # Runs on every boot but only acts while opencode.json has no `model`,
+        # so a model chosen later is not overridden. A server that is not
+        # running yet only means that no default model is set.
+        - command: |
+            cfg="$HOME/.config/opencode/opencode.json"
+            mkdir -p "$(dirname "$cfg")"
+            [ -f "$cfg" ] || echo '{}' > "$cfg"
+            if jq -e '.model' "$cfg" >/dev/null 2>&1; then exit 0; fi
+            model="${{ kit.args.defaultModel }}"
+            if [ -z "$model" ]; then
+              model=$(curl -fsS -m 20 -H "Authorization: Bearer local" \
+                "http://${{ kit.args.host }}:${{ kit.args.port }}${{ kit.args.basePath }}/models" | jq -r '.data[0].id // empty') || true
+            fi
+            if [ -z "$model" ]; then
+              echo "llm-provider-local: no default model found (is the server running?), leaving opencode.json unchanged"
+              exit 0
+            fi
+            jq --arg m "${{ kit.args.id }}/$model" '.model = $m' "$cfg" > "$cfg.tmp" && mv "$cfg.tmp" "$cfg"
+          env: [HTTP_PROXY, HTTPS_PROXY, NO_PROXY, http_proxy, https_proxy, no_proxy]
+          description: Preselect a default model in opencode.json if none is set
+      files:
+        - path: /home/agent/.config/opencode/plugins/${{ kit.args.id }}.ts
+          mode: "0644"
+          description: opencode plugin that registers the provider with its current model list
+          content: |
+            import { Model, Plugin, Provider } from "@opencode/plugin"
+
+            const id = "${{ kit.args.id }}"
+            const displayName = "${{ kit.args.name }}" || id
+            const baseURL = "http://${{ kit.args.host }}:${{ kit.args.port }}${{ kit.args.basePath }}"
+            // Not a secret: most local servers ignore the key.
+            const apiKey = process.env["${{ kit.args.envName }}"] ?? "local"
+
+            export default Plugin.define({
+              id: `provider.${id}`,
+              async setup(ctx) {
+                let response: Response
+                try {
+                  response = await fetch(`${baseURL}/models`, {
+                    headers: { Authorization: `Bearer ${apiKey}` },
+                  })
+                } catch (error) {
+                  console.error(`${id}: ${baseURL} not reachable (is the server running?)`, error)
+                  return
+                }
+                if (!response.ok) {
+                  console.error(`${id}: model list failed with HTTP ${response.status}`)
+                  return
+                }
+                const body = (await response.json()) as { data: { id: string }[] }
+
+                const providerID = Provider.ID.make(id)
+                const models = body.data.map((m) => Model.Info.default(providerID, Model.ID.make(m.id)))
+
+                await ctx.provider.transform((editor) => {
+                  editor.add({
+                    info: {
+                      ...Provider.Info.empty(providerID),
+                      name: displayName,
+                      activation: "enabled",
+                      package: "@opencode/ai/providers/openai-compatible",
+                      settings: { baseURL, apiKey },
+                    },
+                    models,
+                  })
+                })
+              },
+            })

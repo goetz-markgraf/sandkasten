@@ -14,7 +14,7 @@ src_bin="$root_dir/bin"
 
 # The only entries that are copied from home/ and bin/. Anything else in the
 # repository is ignored.
-home_files=(.sbxenv.yaml .sandkasten/templates/sbxenv.yaml)
+home_files=(.sbxenv.yaml .sandkasten/templates/sbxenv.yaml .sandkasten/templates/sbxenv-local.yaml)
 home_dirs=(.sandkasten/kits)
 scripts=(sk-init sk-start sk-restart sk-remove)
 

@@ -1,9 +1,16 @@
 #!/usr/bin/env bash
 # Sets up the current directory for a sandbox: creates sbxenv.yaml from the
 # template in ~/.sandkasten/templates with a new sandbox name.
+# `sk-init local` uses the template for a local model server (plain HTTP,
+# no secret) instead of the default one.
 set -euo pipefail
 
-template="$HOME/.sandkasten/templates/sbxenv.yaml"
+case "${1:-}" in
+  "") template="$HOME/.sandkasten/templates/sbxenv.yaml" ;;
+  local) template="$HOME/.sandkasten/templates/sbxenv-local.yaml" ;;
+  *) echo "Usage: sk-init [local]" >&2; exit 1 ;;
+esac
+[ "$#" -le 1 ] || { echo "Usage: sk-init [local]" >&2; exit 1; }
 pattern='^[A-Za-z0-9]+([.-][A-Za-z0-9]+)*$'
 
 [ -f "$template" ] || { echo "Template missing: $template (run sk-setup first)" >&2; exit 1; }

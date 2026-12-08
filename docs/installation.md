@@ -41,6 +41,7 @@ Es braucht keine Parameter und kann beliebig oft laufen. Es führt drei Schritte
 | ---------------------------------------- | ------------------------------------- | ---------------------------------------- |
 | `home/.sbxenv.yaml`                      | `~/.sbxenv.yaml`                      | einzeln                                  |
 | `home/.sandkasten/templates/sbxenv.yaml` | `~/.sandkasten/templates/sbxenv.yaml` | einzeln                                  |
+| `home/.sandkasten/templates/sbxenv-local.yaml` | `~/.sandkasten/templates/sbxenv-local.yaml` | einzeln                            |
 | `home/.sandkasten/kits/`                 | `~/.sandkasten/kits/`                 | **als eine Einheit**, alle Kits zusammen |
 | –                                        | `~/.sandkasten/history/`              | wird nur als leeres Verzeichnis angelegt |
 

@@ -17,7 +17,7 @@ Eine Docker Sandbox löst einen Teil davon. Die Einrichtung pro Projekt ist aber
 - **Netz gesperrt.** Aus der Sandbox sind nur einzelne, ausdrücklich freigegebene Hosts erreichbar.
 - **Keine API-Keys in der Sandbox.** Die Keys bleiben auf dem Host, z. B. in 1Password. Die Sandbox sieht nur einen Platzhalter. Der Proxy des Hosts setzt den echten Key ein, und nur für den freigegebenen Provider-Host.
 - **Historie auf dem Host.** Die opencode-Sessions liegen unter `~/.sandkasten/history/`. Du kannst sie auswerten, und sie überstehen das Neuaufsetzen der Sandbox.
-- **Jeder Provider.** Jede OpenAI-kompatible API funktioniert. Die Modellliste wird dynamisch abgefragt, du musst die Modelle nicht in der `opencode.json` aufzählen.
+- **Jeder Provider.** Jede OpenAI-kompatible API funktioniert, auch ein lokaler Server wie ollama oder LM Studio (`sk-init local`). Die Modellliste wird dynamisch abgefragt, du musst die Modelle nicht in der `opencode.json` aufzählen.
 - **Dev-Tools pro Projekt.** Java, Node, Python, Gradle, Rust … stehen in einer `mise.sandbox.toml` und werden einmal beim Erstellen installiert.
 - **Wenig Konfiguration im Projekt.** Alles Gemeinsame liegt zentral im Home-Verzeichnis. Ein Projekt braucht nur eine `sbxenv.yaml` und optional eine `mise.sandbox.toml`.
 
@@ -57,6 +57,7 @@ Alle Befehle laufen im Projektverzeichnis, ohne Pfad-Argument:
 | Befehl                  | Wirkung                                                         |
 | ----------------------- | --------------------------------------------------------------- |
 | `sk-init`               | Verzeichnis für eine Sandbox einrichten (`sbxenv.yaml` anlegen) |
+| `sk-init local`         | wie `sk-init`, mit Vorlage für einen lokalen Modell-Server (HTTP, ohne Secret) |
 | `sk-start`              | Sandbox erstellen und opencode starten, oder wieder anhängen    |
 | `sk-start --continue`   | opencode mit Parametern starten, hier: letzte Session fortsetzen |
 | `sk-restart`            | Sandbox entfernen und neu erstellen (nach Konfigurationsänderungen) |

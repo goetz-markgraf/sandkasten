@@ -72,7 +72,7 @@ capabilities:
                 "https://${{ kit.args.host }}:${{ kit.args.port }}${{ kit.args.basePath }}/models" | jq -r '.data[0].id // empty') || true
             fi
             if [ -z "$model" ]; then
-              echo "llm-provider: no default model found, leaving opencode.json unchanged"
+              echo "llm-provider-remote: no default model found, leaving opencode.json unchanged"
               exit 0
             fi
             jq --arg m "${{ kit.args.id }}/$model" '.model = $m' "$cfg" > "$cfg.tmp" && mv "$cfg.tmp" "$cfg"

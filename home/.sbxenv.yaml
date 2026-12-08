@@ -27,9 +27,13 @@ env:
 
 # The provider* args have no real default: the model provider is chosen per
 # project, which sets them in its own args (redeclaring `default`). The
-# llm-provider kit rejects empty values for providerId and providerHost, so a
+# llm-provider-* kits reject empty values for providerId and providerHost, so a
 # project that forgets them fails at create with a clear message. The patterns
 # here allow empty values only so that this file is valid on its own.
+# providerKind picks the kit: `remote` (HTTPS, credential injected by the
+# proxy) or `local` (plain HTTP to a model server on the host, no credential).
+# Both kits take the same args. A local project must also set providerPort,
+# because the default below is the HTTPS port.
 # sandboxName names the sandbox and the history directory; every project sets
 # it (and `name`). The pattern excludes `..`, `/` and ' because the value is
 # used with rm -rf and inside single-quoted host commands.
@@ -38,6 +42,10 @@ args:
     default: sandbox
     description: Sandbox name. Also names the history directory
     pattern: '^[A-Za-z0-9]+([.-][A-Za-z0-9]+)*$'
+  providerKind:
+    default: remote
+    description: remote = HTTPS API with a proxy-injected key; local = plain-HTTP model server on the host (ollama, LM Studio, ...), no key
+    enum: [remote, local]
   providerId:
     default: ""
     description: Provider ID in opencode and service name of the sbx secret (set by the project)
@@ -52,7 +60,7 @@ args:
     pattern: '^[a-z0-9.-]*$'
   providerPort:
     default: "443"
-    description: TCP port of the API host; the only port opened for egress
+    description: TCP port of the API host; the only port opened for egress. Local servers set it (ollama 11434, LM Studio 1234)
     pattern: '^[1-9][0-9]{0,4}$'
   providerBasePath:
     default: /v1
@@ -103,7 +111,7 @@ kits:
   - docker.io/sbx/mise:latest
   - ./.sandkasten/kits/project-tools
   - ./.sandkasten/kits/opencode-config
-  - source: ./.sandkasten/kits/llm-provider
+  - source: ./.sandkasten/kits/llm-provider-${{ env.args.providerKind }}
     args:
       id: "${{ env.args.providerId }}"
       name: "${{ env.args.providerName }}"
@@ -114,8 +122,9 @@ kits:
       defaultModel: "${{ env.args.defaultModel }}"
 
 # No secrets and bindings here: they depend on the provider and belong to the
-# project (see example/sbxenv.yaml). The llm-provider kit needs its credential,
-# so a project without secrets/bindings cannot start.
+# project (see ~/.sandkasten/templates/). The llm-provider-remote kit needs its
+# credential, so a remote project without secrets/bindings cannot start. The
+# llm-provider-local kit has none.
 
 # One history directory per sandbox: opencode runs its own server with its own
 # SQLite database, so sandboxes must not share one.

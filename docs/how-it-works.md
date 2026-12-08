@@ -16,7 +16,8 @@ Die Konfiguration ist zweigeteilt:
     ├── templates/
     │   └── sbxenv.yaml              # Vorlage, aus der sk-init die Projektdatei erzeugt
     └── kits/                        # zentrale Kits
-        ├── llm-provider/            #   Modell-Provider: Key, Netz, Modellliste
+        ├── llm-provider-remote/     #   Modell-Provider per HTTPS: Key, Netz, Modellliste
+        ├── llm-provider-local/      #   lokaler Modell-Server per HTTP: Netz, Modellliste, kein Key
         ├── opencode-config/         #   Theme und Shortcuts vom Host
         ├── project-tools/           #   Dev-Tools aus mise.sandbox.toml
         └── requesty-plugin/         #   optional: Budget-Anzeige für Requesty
@@ -78,7 +79,8 @@ Kits haben kein Dockerfile. Alles steht im Descriptor (`<name>.yaml`).
 | `sbx/opencode-mixin` | Docker                            | opencode 2.x                                                                                      |
 | `sbx/mise`           | Docker                            | `mise`                                                                                            |
 | `project-tools`      | zentral                           | `mise install` beim Erstellen (Download-Netz nur währenddessen), Sandbox-Hinweis für den Agenten  |
-| `llm-provider`       | zentral                           | Key-Injection und Netzfreigabe für einen Host, Plugin mit dynamischer Modellliste, Default-Modell |
+| `llm-provider-remote` | zentral (Standard)               | Key-Injection und Netzfreigabe für einen HTTPS-Host, Plugin mit dynamischer Modellliste, Default-Modell |
+| `llm-provider-local` | zentral, nur bei `providerKind: local` | Netzfreigabe für einen lokalen Modell-Server per HTTP (ohne Key), Plugin mit dynamischer Modellliste, Default-Modell |
 | `opencode-config`    | zentral                           | kopiert `cli.json` und `themes/` vom Host bei jedem Start                                         |
 | `requesty-plugin`    | zentral, **pro Projekt optional** | Budget und Verbrauch des Requesty-Keys in der opencode-TUI                                        |
 
