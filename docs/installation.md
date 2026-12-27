@@ -1,80 +1,80 @@
-# Einmalige Einrichtung auf dem Host
+# One-Time Setup on the Host
 
-Voraussetzungen und `sk-setup`: Was einmal pro Rechner passiert.
+Prerequisites and `sk-setup`: what happens once per machine.
 
-Die Punkte 1 und 2 erledigt [`sk-setup`](#sk-setup) (Punkt 4) nach Rückfrage. Sie sind hier aufgeführt, damit man weiß, was dort passiert, und um sie von Hand zu setzen.
+Points 1 and 2 are handled by [`sk-setup`](#sk-setup) (point 4) after asking. They are listed here so you know what happens there, and to set them manually.
 
-1. **Netzrichtlinie** auf „Locked Down“ setzen. Das geht nur, solange noch keine Richtlinie gewählt ist:
+1. **Set network policy** to "Locked Down". This only works as long as no policy has been chosen yet:
    ```sh
    sbx policy init deny-all
    ```
-2. **Host-Befehle merken**, damit sbx nicht bei jedem Start fragt:
+2. **Remember host commands**, so sbx doesn't ask on every start:
    ```sh
    sbx settings set env.rememberHostCommands true
    ```
 
-   Der Befehl in `~/.sbxenv.yaml`, der auf dem Host ausgeführt wird (`initialize`), erscheint im Plan und braucht eine Genehmigung. Mit dieser Einstellung fragt sbx nur beim ersten Start und wenn sich der Befehl ändert. Sie gilt für alle Umgebungen auf dem Host.
-3. **1Password CLI** (`op`) installieren und anmelden. Das Verzeichnis von `op` muss als absoluter Pfad im `PATH` stehen. Andere Secret-Quellen gehen auch (`command`, `value`, siehe sbx-Doku).
-4. **`sk-setup` ausführen** (siehe [sk-setup](#sk-setup)). Es setzt die Punkte 1 und 2, kopiert die zentralen Dateien ins Home-Verzeichnis und installiert die `sk-*`-Scripts.
+   The command in `~/.sbxenv.yaml` that is executed on the host (`initialize`) appears in the plan and needs approval. With this setting, sbx only asks on the first start and when the command changes. It applies to all environments on the host.
+3. **Install 1Password CLI** (`op`) and sign in. The directory of `op` must be in `PATH` as an absolute path. Other secret sources work too (`command`, `value`, see sbx docs).
+4. **Run `sk-setup`** (see [sk-setup](#sk-setup)). It sets points 1 and 2, copies the central files into the home directory, and installs the `sk-*` scripts.
 
 ## sk-setup
 
-`sk-setup` liegt im Hauptverzeichnis dieses Repositories und ist das **einzige Script, das man dort aufruft**. Alle anderen Scripts kopiert es an einen Ort im `PATH`. Es baut auf einem „nackten“ System alles auf, damit danach `sk-init` im ersten Projekt funktioniert.
+`sk-setup` is located in the root directory of this repository and is the **only script you call there**. It copies all other scripts to a location in `PATH`. It builds everything on a "bare" system so that `sk-init` works in the first project afterwards.
 
 ```sh
 ./sk-setup
 ```
 
-Es braucht keine Parameter und kann beliebig oft laufen. Es führt drei Schritte aus, die nacheinander laufen. Ohne installiertes `sbx` läuft keiner davon über den Test in Schritt 1 hinaus:
+It needs no parameters and can run any number of times. It performs three steps that run sequentially. Without `sbx` installed, none of them gets past the test in step 1:
 
-**1. `sbx` prüfen und die einmaligen Einstellungen setzen**
+**1. Check `sbx` and set the one-time settings**
 
-- Ist `sbx` nicht installiert, **bricht das Script hier ab** und ändert nichts: Es kopiert keine Dateien und installiert keine Scripts. Es gibt den Hinweis aus, `sbx` zu installieren ([Anleitung](https://docs.docker.com/ai/sandboxes/get-started/install/)) und `sk-setup` danach erneut auszuführen.
-- Ist `sbx` vorhanden, fragt das Script bei beiden Einstellungen einzeln nach (`[y/N]`, Default Nein), weil sie für den ganzen Rechner gelten:
-  - `sbx policy init deny-all` (Netzrichtlinie „Locked Down“). sbx erlaubt das nur, solange noch keine Richtlinie gewählt ist. Scheitert der Befehl, ist entweder schon eine Richtlinie gesetzt (sie bleibt unverändert) oder sbx meldet einen anderen Fehler. Das Script unterscheidet beides nicht.
+- If `sbx` is not installed, **the script aborts here** and changes nothing: it copies no files and installs no scripts. It prints the hint to install `sbx` ([guide](https://docs.docker.com/ai/sandboxes/get-started/install/)) and run `sk-setup` again afterwards.
+- If `sbx` is present, the script asks individually for both settings (`[y/N]`, default No), because they apply to the whole machine:
+  - `sbx policy init deny-all` (network policy "Locked Down"). sbx only allows this as long as no policy has been chosen yet. If the command fails, either a policy is already set (it remains unchanged) or sbx reports a different error. The script does not distinguish between the two.
   - `sbx settings set env.rememberHostCommands true`.
-- Zwischen den beiden Fragen zeigt das Script **immer** die aktive Netzrichtlinie (`sbx policy ls`) mit einem Hinweis, worauf zu achten ist: Der Default muss „deny“ sein, und keine Regel darf alle Hosts (`**`) erlauben. Jede Allow-Regel ist ein Host, den alle Sandboxen erreichen dürfen. So sieht man auch, ob „Locked Down“ wirklich gilt, wenn `policy init` gescheitert ist. Eine vorhandene Richtlinie ändern oder zurücksetzen: `sbx policy reset` (löscht auch alle lokalen Regeln), dann `sk-setup` erneut ausführen.
+- Between the two questions, the script **always** shows the active network policy (`sbx policy ls`) with a hint on what to look for: the default must be "deny", and no rule may allow all hosts (`**`). Every allow rule is a host that all sandboxes may reach. This way you can also see whether "Locked Down" really applies if `policy init` failed. Change or reset an existing policy: `sbx policy reset` (also deletes all local rules), then run `sk-setup` again.
 
-**2. Zentrale Dateien installieren**
+**2. Install central files**
 
-Standardmäßig landen die zentralen Dateien unter `~/.sandkasten/`. Sind XDG-Umgebungsvariablen (als absolute Pfade) gesetzt, nutzt `sk-setup` stattdessen die jeweilige XDG-Basis – einzeln pro Variable:
+By default, the central files land under `~/.sandkasten/`. If XDG environment variables (as absolute paths) are set, `sk-setup` uses the respective XDG base instead – individually per variable:
 
-| Quelle                                   | Ziel (Default)                        | Ziel mit XDG-Variable                          | Behandlung                               |
-| ---------------------------------------- | ------------------------------------- | ---------------------------------------------- | ---------------------------------------- |
-| `home/.sbxenv.yaml`                      | `~/.sbxenv.yaml`                      | `~/.sbxenv.yaml` (von `sbx` vorgegeben)        | einzeln                                  |
-| `home/.sandkasten/templates/sbxenv.yaml` | `~/.sandkasten/templates/sbxenv.yaml` | `$XDG_CONFIG_HOME/sandkasten/templates/sbxenv.yaml` | einzeln                             |
-| `home/.sandkasten/templates/sbxenv-local.yaml` | `~/.sandkasten/templates/sbxenv-local.yaml` | `$XDG_CONFIG_HOME/sandkasten/templates/sbxenv-local.yaml` | einzeln                             |
-| `home/.sandkasten/kits/`                 | `~/.sandkasten/kits/`                 | `$XDG_DATA_HOME/sandkasten/kits/`              | **als eine Einheit**, alle Kits zusammen |
-| –                                        | `~/.sandkasten/history/`              | `$XDG_STATE_HOME/sandkasten/history/`          | wird nur als leeres Verzeichnis angelegt |
-| –                                        | `~/.sandkasten/config-stage/`         | `$XDG_CACHE_HOME/sandkasten/config-stage/`     | wird nur als leeres Verzeichnis angelegt |
+| Source                                       | Target (default)                      | Target with XDG variable                        | Treatment                              |
+| -------------------------------------------- | ------------------------------------- | ----------------------------------------------- | -------------------------------------- |
+| `home/.sbxenv.yaml`                          | `~/.sbxenv.yaml`                      | `~/.sbxenv.yaml` (specified by `sbx`)           | individually                           |
+| `home/.sandkasten/templates/sbxenv.yaml`     | `~/.sandkasten/templates/sbxenv.yaml` | `$XDG_CONFIG_HOME/sandkasten/templates/sbxenv.yaml` | individually                       |
+| `home/.sandkasten/templates/sbxenv-local.yaml` | `~/.sandkasten/templates/sbxenv-local.yaml` | `$XDG_CONFIG_HOME/sandkasten/templates/sbxenv-local.yaml` | individually                   |
+| `home/.sandkasten/kits/`                     | `~/.sandkasten/kits/`                 | `$XDG_DATA_HOME/sandkasten/kits/`               | **as one unit**, all kits together     |
+| –                                            | `~/.sandkasten/history/`              | `$XDG_STATE_HOME/sandkasten/history/`           | only created as empty directory        |
+| –                                            | `~/.sandkasten/config-stage/`         | `$XDG_CACHE_HOME/sandkasten/config-stage/`      | only created as empty directory        |
 
-Nur diese Einträge werden installiert. Alles andere unter `home/` ignoriert das Script, auch neu hinzugekommene Dateien.
+Only these entries are installed. The script ignores everything else under `home/`, including newly added files.
 
-- **`config-stage/` ist flüchtig:** Er liegt unter `~/.sandkasten/config-stage/` (mit `XDG_CACHE_HOME` unter `$XDG_CACHE_HOME/sandkasten/config-stage/`). Sein Inhalt wird bei jedem Start neu aus `cli.json` und `themes/` erzeugt.
-- Beim Installieren von `~/.sbxenv.yaml` ersetzt `sk-setup` die Platzhalter (`<SK_KITS_DIR>`, `<SK_HISTORY_DIR>`, `<SK_CONFIG_STAGE_DIR>`, `<OPENCODE_CONFIG_DIR>`) durch die konkreten absoluten Pfade, weil `sbx` weder `~` noch Umgebungsvariablen auflöst. Änderst du später eine `XDG_*_HOME`-Variable, führe `./sk-setup` erneut aus und aktualisiere `~/.sbxenv.yaml`.
-- **`XDG_*_HOME` konsistent halten:** `sk-setup` legt die Pfade beim Rendern von `~/.sbxenv.yaml` fest. `sk-init` wertet `XDG_CONFIG_HOME` und `XDG_DATA_HOME` dagegen bei jedem Aufruf neu aus. Unterscheidet sich die Umgebung (z. B. Login-Shell gegenüber IDE-Terminal, oder nachträglich gesetzte Variable), zeigen Vorlage oder Kits-Pfad in `sk-init` auf einen Ort, an dem nichts installiert ist.
-- Gibt es das Ziel noch nicht, wird kopiert.
-- Ist es identisch, passiert nichts (`up to date`).
-- **Weicht es ab, fragt das Script für diesen Eintrag einzeln nach** (`[y/N]`, Default Nein). Bei „Nein“ bleibt die vorhandene Datei unverändert (`kept`).
-- **Das `kits/`-Verzeichnis ist eine Einheit.** Weicht auch nur eine Datei in einem Kit ab, gibt es eine einzige Rückfrage für alle Kits zusammen. Bei „Ja“ wird das Zielverzeichnis (`~/.sandkasten/kits/` bzw. `$XDG_DATA_HOME/sandkasten/kits/`) **komplett gelöscht und neu kopiert**: Alle Kits werden überschrieben, eigene Änderungen darin gehen verloren, und Kits, die nur dort liegen und nicht im Repository, werden **gelöscht**. Eigene zentrale Kits deshalb in `home/.sandkasten/kits/` des Repositories pflegen.
-- Die Dateirechte kommen nicht aus dem Repository. Das Script setzt sie selbst: Verzeichnisse `755`, Dateien `644`, Scripts `755`.
-- `~/.config/opencode` (bzw. `$XDG_CONFIG_HOME/opencode`) fasst `sk-setup` nie an: Es legt dort nichts an und überschreibt nichts. Wer opencode auf dem Host nutzt, dessen `cli.json` (Theme, Shortcuts) und `themes/` übernimmt die Sandbox beim Erstellen und bei jedem Start als Kopie. Gibt es den Ordner nicht, startet opencode in der Sandbox mit seinen Standardeinstellungen.
-- `~/.sbxenv.yaml` darf kein `name` enthalten.
+- **`config-stage/` is volatile:** It lies under `~/.sandkasten/config-stage/` (with `XDG_CACHE_HOME` under `$XDG_CACHE_HOME/sandkasten/config-stage/`). Its content is regenerated from `cli.json` and `themes/` on every start.
+- When installing `~/.sbxenv.yaml`, `sk-setup` replaces the placeholders (`<SK_KITS_DIR>`, `<SK_HISTORY_DIR>`, `<SK_CONFIG_STAGE_DIR>`, `<OPENCODE_CONFIG_DIR>`) with the concrete absolute paths, because `sbx` resolves neither `~` nor environment variables. If you change an `XDG_*_HOME` variable later, run `./sk-setup` again and update `~/.sbxenv.yaml`.
+- **Keep `XDG_*_HOME` consistent:** `sk-setup` fixes the paths when rendering `~/.sbxenv.yaml`. `sk-init`, on the other hand, evaluates `XDG_CONFIG_HOME` and `XDG_DATA_HOME` anew on every call. If the environment differs (e.g. login shell vs. IDE terminal, or a variable set afterwards), the template or kits path in `sk-init` points to a location where nothing is installed.
+- If the target does not exist yet, it is copied.
+- If it is identical, nothing happens (`up to date`).
+- **If it differs, the script asks individually for this entry** (`[y/N]`, default No). On "No", the existing file remains unchanged (`kept`).
+- **The `kits/` directory is one unit.** If even a single file in a kit differs, there is a single confirmation for all kits together. On "Yes", the target directory (`~/.sandkasten/kits/` or `$XDG_DATA_HOME/sandkasten/kits/`) is **completely deleted and re-copied**: all kits are overwritten, own changes in them are lost, and kits that only exist there and not in the repository are **deleted**. Therefore maintain your own central kits in `home/.sandkasten/kits/` of the repository.
+- File permissions do not come from the repository. The script sets them itself: directories `755`, files `644`, scripts `755`.
+- `~/.config/opencode` (or `$XDG_CONFIG_HOME/opencode`) is never touched by `sk-setup`: it creates nothing there and overwrites nothing. If you use opencode on the host, its `cli.json` (theme, shortcuts) and `themes/` are taken over by the sandbox as a copy at creation and on every start. If the folder does not exist, opencode starts in the sandbox with its default settings.
+- `~/.sbxenv.yaml` must not contain a `name`.
 
-**3. Die Scripts aus `bin/` installieren**
+**3. Install the scripts from `bin/`**
 
-Das Script installiert nur `sk-init`, `sk-start`, `sk-restart` und `sk-remove`. Andere Dateien in `bin/` ignoriert es. Als Ziel kommen nur diese Verzeichnisse in Frage, in dieser Reihenfolge:
+The script only installs `sk-init`, `sk-start`, `sk-restart`, and `sk-remove`. It ignores other files in `bin/`. Only these directories are eligible as targets, in this order:
 
-1. `~/bin`, wenn es existiert, schreibbar ist und im `PATH` steht.
-2. `~/.local/bin`, unter denselben Bedingungen.
-3. Passt keines, sagt es das und fragt, ob es `~/bin` anlegen (oder das vorhandene nutzen) soll. Bei „Ja“ erscheint danach der Hinweis, dass dieses Verzeichnis in den `PATH` aufgenommen werden muss, etwa mit
+1. `~/bin`, if it exists, is writable, and is in `PATH`.
+2. `~/.local/bin`, under the same conditions.
+3. If none fits, it says so and asks whether it should create `~/bin` (or use the existing one). On "Yes", a hint appears afterwards that this directory must be added to `PATH`, e.g. with
    ```sh
    export PATH="$HOME/bin:$PATH"
    ```
-   in `~/.zshrc` bzw. `~/.bashrc` (je nach Shell). Danach ein neues Terminal öffnen. Bei „Nein“ installiert das Script keine Scripts. Dann `bin/*` selbst in ein Verzeichnis im `PATH` kopieren.
+   in `~/.zshrc` or `~/.bashrc` (depending on shell). Then open a new terminal. On "No", the script installs no scripts. Then copy `bin/*` yourself into a directory in `PATH`.
 
-Auch hier wird jedes Script einzeln verglichen und bei Abweichung einzeln nachgefragt.
+Here too, each script is compared individually and asked individually on deviation.
 
-Zum Schluss warnt `sk-setup`, wenn `op` nicht im `PATH` steht. Die 1Password CLI (Punkt 3 der Liste oben) installiert und konfiguriert es nicht.
+Finally, `sk-setup` warns if `op` is not in `PATH`. It does not install and configure the 1Password CLI (point 3 of the list above).
 
-**Nach Änderungen am Repository:** `./sk-setup` erneut ausführen. Geänderte Kits und Scripts werden nach Rückfrage übernommen. Bestehende Sandboxen behalten ihre alten Kits, bis man sie neu erstellt (`sk-restart`).
+**After changes to the repository:** run `./sk-setup` again. Changed kits and scripts are adopted after confirmation. Existing sandboxes keep their old kits until you recreate them (`sk-restart`).

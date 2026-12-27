@@ -1,23 +1,23 @@
-# Kits veröffentlichen
+# Publishing Kits
 
-Ein absoluter Pfad in den zentralen Kits-Ordner (unter `~/.sandkasten/kits/requesty-plugin` bzw. `$XDG_DATA_HOME/sandkasten/kits/requesty-plugin`) gehört in kein gemeinsames Projekt. Mit einer Veröffentlichung steht in der Projektdatei stattdessen eine URL oder Referenz, die für alle gleich ist. Es gibt zwei Wege:
+An absolute path into the central kits folder (under `~/.sandkasten/kits/requesty-plugin` or `$XDG_DATA_HOME/sandkasten/kits/requesty-plugin`) does not belong in a shared project. With a publication, the project file instead contains a URL or reference that is the same for everyone. There are two ways:
 
-|                      | GitHub (Git)                   | Docker Hub (OCI-Image)               |
+|                      | GitHub (Git)                   | Docker Hub (OCI image)               |
 | -------------------- | ------------------------------ | ------------------------------------ |
-| Was liegt dort       | der Quelltext des Kits         | das fertig gebaute Image             |
-| Wer baut             | sbx beim Erstellen der Sandbox | du, einmal beim Veröffentlichen      |
-| Version festlegen    | Commit oder Tag (`ref=`)       | Tag oder Digest                      |
-| Signieren            | nicht möglich                  | `sbx kit sign` und `verify`          |
-| `kit.allowedSources` | muss ergänzt werden            | Docker Hub ist schon erlaubt         |
-| Voraussetzung        | ein Git-Repository             | ein Docker-Hub-Konto, `docker login` |
+| What lives there     | the source code of the kit     | the finished built image             |
+| Who builds           | sbx at sandbox creation        | you, once at publication             |
+| Pin version          | commit or tag (`ref=`)         | tag or digest                        |
+| Signing              | not possible                   | `sbx kit sign` and `verify`          |
+| `kit.allowedSources` | must be added                  | Docker Hub is already allowed        |
+| Prerequisite         | a Git repository               | a Docker Hub account, `docker login` |
 
-Für den Anfang genügt Git. Docker Hub lohnt sich, wenn ihr Signaturen verlangt (`kit.requireSignature`) oder das Kit fertig gebaut verteilen wollt.
+For getting started, Git is sufficient. Docker Hub is worth it if you require signatures (`kit.requireSignature`) or want to distribute the kit pre-built.
 
-Die Kits von Sandkasten enthalten keine Secrets, nur Hostnamen und Skripte. Sie dürfen in einem öffentlichen Repository liegen. Secrets bleiben in der Projektdatei und im Vault.
+The Sandkasten kits contain no secrets, only hostnames and scripts. They may live in a public repository. Secrets remain in the project file and in the vault.
 
-## Weg 1: GitHub
+## Way 1: GitHub
 
-1. **Repository anlegen.** Jedes Kit ist ein Verzeichnis mit einem Descriptor `<verzeichnisname>.yaml`. Die Verzeichnisse aus `home/.sandkasten/kits/` können direkt die Wurzel des Repositories sein:
+1. **Create repository.** Each kit is a directory with a descriptor `<directoryname>.yaml`. The directories from `home/.sandkasten/kits/` can directly be the root of the repository:
    ```text
    sandkasten-kits/
    ├── requesty-plugin/requesty-plugin.yaml
@@ -26,19 +26,19 @@ Die Kits von Sandkasten enthalten keine Secrets, nur Hostnamen und Skripte. Sie 
    ├── opencode-config/opencode-config.yaml
    └── project-tools/project-tools.yaml
    ```
-2. **Quelle erlauben**, einmal pro Rechner. Die Einstellung ersetzt die ganze Liste:
+2. **Allow source**, once per machine. The setting replaces the entire list:
    ```sh
    sbx settings set kit.allowedSources '["docker.io/","github.com/<ORG>/"]'
    ```
 
-   Das Muster passt auf Pfadgrenzen. `github.com/<ORG>/` erlaubt die Repositories dieser Organisation, nicht `github.com/<ORG>-andere/`.
-3. **Im Projekt eintragen**, mit `dir` für das Kit-Verzeichnis und `ref` für den Commit:
+   The pattern matches on path boundaries. `github.com/<ORG>/` allows the repositories of this organization, not `github.com/<ORG>-other/`.
+3. **Enter in the project**, with `dir` for the kit directory and `ref` for the commit:
    ```yaml
    kits:
      - "git+https://github.com/<ORG>/sandkasten-kits.git#ref=<COMMIT>&dir=requesty-plugin"
    ```
 
-   Mit Args:
+   With args:
    ```yaml
    kits:
      - source: "git+https://github.com/<ORG>/sandkasten-kits.git#ref=<COMMIT>&dir=requesty-plugin"
@@ -46,30 +46,30 @@ Die Kits von Sandkasten enthalten keine Secrets, nur Hostnamen und Skripte. Sie 
          options: '{"sidebar":{"showKeyName":true}}'
    ```
 
-   Die URL steht in Anführungszeichen, weil sie `&` und `#` enthält. `ref` wählt laut Doku eine Revision (Commit, Tag oder Branch). Ein Commit ist unveränderlich und deshalb die sicherere Wahl. Tags und Branches können verschoben werden.
-4. **Prüfen:** `sbx env plan` zeigt, welche Quelle sbx verwendet.
+   The URL is in quotes because it contains `&` and `#`. According to the docs, `ref` selects a revision (commit, tag, or branch). A commit is immutable and therefore the safer choice. Tags and branches can be moved.
+4. **Verify:** `sbx env plan` shows which source sbx uses.
 
-Ein privates Repository ist denkbar (`git+ssh://git@github.com/<ORG>/sandkasten-kits.git#…` ist als Präfix dokumentiert). Wie sbx dabei an die Zugangsdaten kommt, steht in der Doku nicht. Das ist nicht getestet.
+A private repository is conceivable (`git+ssh://git@github.com/<ORG>/sandkasten-kits.git#…` is documented as a prefix). How sbx gets the credentials is not stated in the docs. This is not tested.
 
-## Weg 2: Docker Hub
+## Way 2: Docker Hub
 
-1. **Anmelden und veröffentlichen.** Mit Docker Buildx, nicht mit `sbx kit push` (das ist für ältere Kit-Formate):
+1. **Log in and publish.** With Docker Buildx, not with `sbx kit push` (that is for older kit formats):
    ```sh
    docker login
    docker buildx build ./requesty-plugin -f ./requesty-plugin/requesty-plugin.yaml \
        -t docker.io/<NAMESPACE>/requesty-plugin:1.0.0 --push
    ```
 
-   `<NAMESPACE>` ist dein Docker-Hub-Benutzer oder deine Organisation. Für Macs mit Apple Silicon und Linux-Rechner mit Intel zugleich ergänzt du `--platform linux/amd64,linux/arm64` (nicht getestet).
+   `<NAMESPACE>` is your Docker Hub user or your organization. For Macs with Apple Silicon and Linux machines with Intel at the same time, add `--platform linux/amd64,linux/arm64` (not tested).
 
-      Das Image muss in der Registry liegen. Ein Image nur im lokalen Docker reicht nicht.
-2. **Im Projekt eintragen:**
+   The image must be in the registry. An image only in local Docker is not enough.
+2. **Enter in the project:**
    ```yaml
    kits:
      - docker.io/<NAMESPACE>/requesty-plugin:1.0.0
    ```
 
-   Mit Args:
+   With args:
    ```yaml
    kits:
      - source: docker.io/<NAMESPACE>/requesty-plugin:1.0.0
@@ -77,16 +77,16 @@ Ein privates Repository ist denkbar (`git+ssh://git@github.com/<ORG>/sandkasten-
          options: '{"sidebar":{"showKeyName":true}}'
    ```
 
-   Für eine feste Version statt des Tags den Digest verwenden: `docker.io/<NAMESPACE>/requesty-plugin@sha256:…`. `docker buildx imagetools inspect <referenz>` zeigt ihn.
-3. **Privates Repository:** Für Docker Hub nutzt sbx die Anmeldung von `sbx login`. Für andere Registries (z. B. `ghcr.io`) braucht sbx Zugangsdaten: `gh auth token | sbx secret set --registry ghcr.io --password-stdin`.
-4. **Optional signieren:** `sbx kit sign docker.io/<NAMESPACE>/requesty-plugin:1.0.0`. Dann `kit.trustedSigners` und `kit.requireSignature` setzen, siehe sbx-Doku.
+   For a fixed version instead of the tag, use the digest: `docker.io/<NAMESPACE>/requesty-plugin@sha256:…`. `docker buildx imagetools inspect <reference>` shows it.
+3. **Private repository:** For Docker Hub, sbx uses the login from `sbx login`. For other registries (e.g. `ghcr.io`), sbx needs credentials: `gh auth token | sbx secret set --registry ghcr.io --password-stdin`.
+4. **Optionally sign:** `sbx kit sign docker.io/<NAMESPACE>/requesty-plugin:1.0.0`. Then set `kit.trustedSigners` and `kit.requireSignature`, see sbx docs.
 
-Der Repository-Name auf Docker Hub ist der Kit-Name. Er sollte zum Verzeichnisnamen passen und unter allen Kits einer Sandbox eindeutig sein.
+The repository name on Docker Hub is the kit name. It should match the directory name and be unique among all kits of a sandbox.
 
-## Danach
+## Afterwards
 
-- **Die zentralen Kits** können genauso aus Git oder Docker Hub kommen. Dann entfällt das Kopieren in den zentralen Kits-Ordner (`~/.sandkasten/kits` bzw. `$XDG_DATA_HOME/sandkasten/kits`), und `home/.sbxenv.yaml` enthält URLs statt `<SK_KITS_DIR>/...`. Das ist möglich, aber nicht getestet.
-- **Aktualisieren:** Kit ändern, neuen Commit oder Tag veröffentlichen, die Referenz im Projekt anpassen, dann `sbx env rm` und `sbx env run`. Eine bestehende Sandbox behält die Fassung, mit der sie erstellt wurde.
-- **Lokal testen,** bevor du veröffentlichst: den Pfad des Kit-Verzeichnisses in `kits:` eintragen. Auf die URL umstellen, wenn es läuft.
-- **Vertrauen:** Ein veröffentlichtes Kit läuft bei jedem, der es einträgt, mit Install-Hooks (teils als root) in dessen Sandbox. Das Repository oder die Registry sollte euch gehören. Commit oder Digest festlegen und Änderungen prüfen, bevor die Referenz angehoben wird.
-- **Args sind Klartext.** Sie landen im Zustand der Sandbox. Secrets gehören nicht in Kit-Args.
+- **The central kits** can just as well come from Git or Docker Hub. Then the copying into the central kits folder (`~/.sandkasten/kits` or `$XDG_DATA_HOME/sandkasten/kits`) is omitted, and `home/.sbxenv.yaml` contains URLs instead of `<SK_KITS_DIR>/...`. This is possible but not tested.
+- **Updating:** change kit, publish new commit or tag, adjust the reference in the project, then `sbx env rm` and `sbx env run`. An existing sandbox keeps the version it was created with.
+- **Test locally** before publishing: enter the path of the kit directory in `kits:`. Switch to the URL when it works.
+- **Trust:** A published kit runs in the sandbox of everyone who enters it, with install hooks (partly as root). The repository or registry should belong to you. Pin commit or digest and review changes before the reference is raised.
+- **Args are plaintext.** They end up in the state of the sandbox. Secrets do not belong in kit args.

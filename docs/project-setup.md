@@ -1,46 +1,46 @@
-# Ein neues Projekt einrichten
+# Setting Up a New Project
 
-`sk-init`, `sbxenv.yaml` anpassen, Provider wählen, Dev-Tools und Umgebungsvariablen.
+`sk-init`, adjusting `sbxenv.yaml`, choosing a provider, dev tools, and environment variables.
 
-Im Projektverzeichnis:
+In the project directory:
 
 ```sh
-cd ~/projekte/mein-projekt
+cd ~/projects/my-project
 sk-init
 ```
 
 ## sk-init
 
-`sk-init` legt im aktuellen Verzeichnis die Projektdatei `sbxenv.yaml` an. `sk-init local` nimmt stattdessen die Vorlage für einen lokalen Modell-Server (siehe [Lokaler Modell-Server](#lokaler-modell-server)).
+`sk-init` creates the project file `sbxenv.yaml` in the current directory. `sk-init local` uses the template for a local model server instead (see [Local Model Server](#local-model-server)).
 
-1. Im Home-Verzeichnis selbst bricht es ab: `~` darf nie der Workspace einer Sandbox werden.
-2. Es fragt nach dem **Namen der Sandbox**. Der Default ist der Name des aktuellen Verzeichnisses, auf die erlaubten Zeichen gekürzt: Andere Zeichen (auch `_`) und doppelte `.`, `-` werden zu einem `-`, auf höchstens 63 Zeichen, z. B. `my__app (2)` → `my-app-2`. ENTER übernimmt ihn. Eine ungültige Eingabe (Regeln siehe Checkliste) bricht ab.
-3. Existiert schon eine `sbxenv.yaml`, fragt es vor dem Überschreiben nach (Default Nein). Ist sie ein Symlink, ersetzt es nur den Link, nie die Datei, auf die er zeigt.
-4. Es erzeugt `sbxenv.yaml` aus der Vorlage `~/.sandkasten/templates/sbxenv.yaml` (mit `local`: `sbxenv-local.yaml`). Wenn `XDG_CONFIG_HOME` gesetzt ist, wird `$XDG_CONFIG_HOME/sandkasten/templates/` verwendet.
-5. Dabei setzt es den Namen in Anführungszeichen als `args.sandboxName.default` (damit Namen wie `true` oder `123` Text bleiben) und ersetzt jedes `<SK_KITS_DIR>` der Vorlage durch den absoluten Kits-Pfad (`~/.sandkasten/kits` bzw. `$XDG_DATA_HOME/sandkasten/kits`, falls `XDG_DATA_HOME` absolut gesetzt ist), denn sbx löst `~` und Umgebungsvariablen in Kit-Pfaden nicht auf. Fehlt die Vorlage oder hat sie kein `args.sandboxName.default`, bricht es ab. Dann zuerst `./sk-setup` ausführen.
+1. In the home directory itself it aborts: `~` must never become the workspace of a sandbox.
+2. It asks for the **name of the sandbox**. The default is the name of the current directory, truncated to the allowed characters: other characters (including `_`) and double `.`, `-` become a `-`, at most 63 characters, e.g. `my__app (2)` → `my-app-2`. ENTER accepts it. An invalid entry (rules see checklist) aborts.
+3. If a `sbxenv.yaml` already exists, it asks before overwriting (default No). If it is a symlink, it only replaces the link, never the file it points to.
+4. It generates `sbxenv.yaml` from the template `~/.sandkasten/templates/sbxenv.yaml` (with `local`: `sbxenv-local.yaml`). If `XDG_CONFIG_HOME` is set, `$XDG_CONFIG_HOME/sandkasten/templates/` is used.
+5. It sets the name in quotes as `args.sandboxName.default` (so that names like `true` or `123` remain text) and replaces every `<SK_KITS_DIR>` of the template with the absolute kits path (`~/.sandkasten/kits` or `$XDG_DATA_HOME/sandkasten/kits` if `XDG_DATA_HOME` is set absolutely), because sbx does not resolve `~` and environment variables in kit paths. If the template is missing or has no `args.sandboxName.default`, it aborts. Run `./sk-setup` first then.
 
-> **Hinweis zu `XDG_*_HOME`:** `sk-init` wertet `XDG_CONFIG_HOME` und `XDG_DATA_HOME` bei jedem Aufruf neu aus, während `sk-setup` die Pfade beim Rendern von `~/.sbxenv.yaml` festlegt. Nutze für `sk-setup` und `sk-init` dieselbe Umgebung (z. B. nicht einmal Login-Shell und einmal IDE-Terminal mit anderen Variablen), sonst zeigen Vorlage oder Kits-Pfad auf ein Verzeichnis, in dem nichts installiert ist.
+> **Note on `XDG_*_HOME`:** `sk-init` evaluates `XDG_CONFIG_HOME` and `XDG_DATA_HOME` anew on every call, while `sk-setup` fixes the paths when rendering `~/.sbxenv.yaml`. Use the same environment for `sk-setup` and `sk-init` (e.g. not once login shell and once IDE terminal with different variables), otherwise the template or kits path points to a directory where nothing is installed.
 
-Die Vorlage liegt im Repository unter `home/.sandkasten/templates/sbxenv.yaml`. Sie nutzt `<SK_KITS_DIR>` statt eines festen Pfads und enthält Requesty als Provider. Für andere Provider oder eigene Defaults die installierte Vorlage (unter `~/.sandkasten/templates/` bzw. `$XDG_CONFIG_HOME/sandkasten/templates/`) anpassen. Beim nächsten `sk-setup` fragt das Script dann vor dem Überschreiben nach. Alternativ nach `sk-init` die erzeugte `sbxenv.yaml` ändern.
+The template lives in the repository under `home/.sandkasten/templates/sbxenv.yaml`. It uses `<SK_KITS_DIR>` instead of a fixed path and contains Requesty as provider. For other providers or custom defaults, adjust the installed template (under `~/.sandkasten/templates/` or `$XDG_CONFIG_HOME/sandkasten/templates/`). On the next `sk-setup`, the script will then ask before overwriting. Alternatively, change the generated `sbxenv.yaml` after `sk-init`.
 
-`sk-init` legt **keine** `mise.sandbox.toml` an. Die Sandbox startet auch ohne. Für Dev-Tools legst du sie selbst im Projekt an (siehe [Dev-Tools](#dev-tools)).
+`sk-init` does **not** create a `mise.sandbox.toml`. The sandbox also starts without one. For dev tools, create it yourself in the project (see [Dev Tools](#dev-tools)).
 
-Danach die erzeugte `sbxenv.yaml` anpassen:
+Then adjust the generated `sbxenv.yaml`:
 
-## Checkliste
+## Checklist
 
-- [ ] **Sandbox-Name:** `args.sandboxName.default`. `sk-init` hat ihn gesetzt. Er muss eindeutig sein und bestimmt Sandbox und Historie-Ordner. Erlaubt sind 2 bis 63 Buchstaben, Ziffern, `.` und `-` (kein `_`, wie in `sbx`). Am Anfang und Ende muss ein Buchstabe oder eine Ziffer stehen, `default` ist reserviert. `sk-init` prüft das; `.sbxenv.yaml` prüft nur die Zeichen.
-- [ ] **Provider:** `providerId`, `providerHost` und optional `providerPort`, `providerName` und `providerBasePath` (siehe [Provider wählen](#provider-wählen)).
-- [ ] **Secret und Binding** (nur bei `remote`; ein lokaler Server braucht beides nicht): Der Schlüssel muss gleich `providerId` sein, die Domain gleich `providerHost`. Über diesen Host wird das Secret in den Call injiziert und ist nicht innerhalb der Sandbox sichtbar.
-- [ ] **Dev-Tools:** `mise.sandbox.toml`. Hier unter `[tools]` eine Liste der Anwendungen aufnehmen, die in der Sandbox verfügbar sein sollen.
-- [ ] **Netzfreigaben für die Tools:** Brauchen die Tools weitere Download-Hosts, ein Projekt-Kit mit `network-policy@1` anlegen und unter `kits:` eintragen, siehe [Weitere Hosts freigeben](network-access.md).
-- [ ] **Kits:** Hier können optional lokale Kits eingestellt werden und solche, die aus dem Internet geladen werden. An dieser Stelle können keine kits selektiert werden, die im $HOME-Verzeichnis liegen, denn Umgebungsvariablen und `~` werden nicht aufgelöst.
+- [ ] **Sandbox name:** `args.sandboxName.default`. `sk-init` has set it. It must be unique and determines sandbox and history folder. Allowed are 2 to 63 letters, digits, `.` and `-` (no `_`, as in `sbx`). A letter or digit must be at the beginning and end, `default` is reserved. `sk-init` checks this; `.sbxenv.yaml` only checks the characters.
+- [ ] **Provider:** `providerId`, `providerHost`, and optionally `providerPort`, `providerName`, and `providerBasePath` (see [Choosing a Provider](#choosing-a-provider)).
+- [ ] **Secret and binding** (only for `remote`; a local server needs neither): The key must equal `providerId`, the domain must equal `providerHost`. The secret is injected into the call via this host and is not visible inside the sandbox.
+- [ ] **Dev tools:** `mise.sandbox.toml`. Add a list of applications under `[tools]` that should be available in the sandbox.
+- [ ] **Network permissions for the tools:** If the tools need additional download hosts, create a project kit with `network-policy@1` and add it under `kits:`, see [Allowing Additional Hosts](network-access.md).
+- [ ] **Kits:** Local kits can optionally be configured here, as well as those loaded from the internet. Kits located in the $HOME directory cannot be selected here, because environment variables and `~` are not resolved.
 
-## Provider wählen
+## Choosing a Provider
 
-Es genügt eine OpenAI-kompatible API, die unter `<host>[:<port>]<basePath>/models` ihre Modelle auflistet. Die Kits `llm-provider-remote` und `llm-provider-local` kennen keinen Provider. `id` und `host` haben keinen Default. Fehlen sie, bricht das Erstellen ab.
+An OpenAI-compatible API that lists its models under `<host>[:<port>]<basePath>/models` is sufficient. The kits `llm-provider-remote` and `llm-provider-local` don't know any provider. `id` and `host` have no default. If they are missing, creation aborts.
 
-Beispiel Requesty (so steht es in der Vorlage `home/.sandkasten/templates/sbxenv.yaml`):
+Example Requesty (as it appears in the template `home/.sandkasten/templates/sbxenv.yaml`):
 
 ```yaml
 args:
@@ -58,39 +58,39 @@ bindings:
       domains: [router.eu.requesty.ai]
 ```
 
-Beispiel OpenRouter: `providerId: openrouter`, `providerHost: openrouter.ai`, `providerBasePath: /api/v1`, dazu `secrets.openrouter` und `bindings.openrouter` mit Domain `openrouter.ai`.
+Example OpenRouter: `providerId: openrouter`, `providerHost: openrouter.ai`, `providerBasePath: /api/v1`, plus `secrets.openrouter` and `bindings.openrouter` with domain `openrouter.ai`.
 
-Läuft die API nicht auf dem HTTPS-Standardport, kommt `providerPort` dazu. Beispiel: `providerHost: llm.example.com`, `providerPort: "8443"`. Das Kit gibt dann nur `llm.example.com:8443` frei (nicht Port 443) und nutzt `https://llm.example.com:8443<basePath>` als API-URL. Die `domains` im Binding bleiben der reine Host ohne Port. Ob der Proxy die Key-Injection bei einem Nicht-Standardport mit dieser Schreibweise zuordnet, ist noch nicht gegen das echte `sbx` geprüft. Zeigt die Sandbox einen Platzhalter-Key als 401, im Binding `llm.example.com:8443` versuchen.
+If the API does not run on the HTTPS standard port, `providerPort` is added. Example: `providerHost: llm.example.com`, `providerPort: "8443"`. The kit then only allows `llm.example.com:8443` (not port 443) and uses `https://llm.example.com:8443<basePath>` as API URL. The `domains` in the binding remain the pure host without port. Whether the proxy associates key injection with a non-standard port using this notation has not yet been verified against the real `sbx`. If the sandbox shows a placeholder key as 401, try `llm.example.com:8443` in the binding.
 
-Map-Schlüssel in `secrets` und `bindings` können keine Args verwenden. Deshalb müssen sie von Hand zu `providerId` passen. sbx prüft das nicht und bricht bei einer Abweichung nicht ab (getestet). Ein Tippfehler fällt deshalb nicht beim Erstellen auf. Nach dem Erstellen mit `sbx secret ls` und `sbx env plan` kontrollieren, dass die Namen übereinstimmen.
+Map keys in `secrets` and `bindings` cannot use args. Therefore they must manually match `providerId`. sbx does not check this and does not abort on a mismatch (tested). A typo therefore doesn't become apparent at creation. After creation, verify with `sbx secret ls` and `sbx env plan` that the names match.
 
-| Arg                | Default       | Bedeutung                                                                                                                                                 |
-| ------------------ | ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `providerKind`     | `remote`      | `remote`: HTTPS-API mit Key aus dem Vault. `local`: Modell-Server auf dem eigenen Rechner per HTTP, ohne Key (siehe [Lokaler Modell-Server](#lokaler-modell-server)) |
-| `providerId`       | –             | Provider-ID in opencode und Service-Name des Secrets                                                                                                      |
-| `providerHost`     | –             | API-Host, einziges Ziel für Key-Injection und Netzfreigabe                                                                                                |
-| `providerPort`     | `443`         | TCP-Port des API-Hosts. Nur dieser Port wird freigegeben (`host:port`). Als String angeben, z. B. `"8443"`                                                |
-| `providerName`     | ID            | Anzeigename in opencode                                                                                                                                   |
-| `providerBasePath` | `/v1`         | Pfad der API auf dem Host                                                                                                                                 |
-| `providerEnvName`  | `LLM_API_KEY` | Variable mit dem Platzhalter in der Sandbox. Diese enthält nicht selbst das Secret sondern nur einen Platzhalter, der durch sbx beim Aufruf ersetzt wird. |
-| `defaultModel`     | leer          | Modell-ID ohne Provider-Präfix. Leer: das erste Modell der Liste, nur solange in `opencode.json` noch keins steht                                         |
+| Arg                | Default       | Meaning                                                                                                                                          |
+| ------------------ | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `providerKind`     | `remote`      | `remote`: HTTPS API with key from the vault. `local`: model server on your own machine via HTTP, without key (see [Local Model Server](#local-model-server)) |
+| `providerId`       | –             | Provider ID in opencode and service name of the secret                                                                                           |
+| `providerHost`     | –             | API host, only target for key injection and network permission                                                                                   |
+| `providerPort`     | `443`         | TCP port of the API host. Only this port is allowed (`host:port`). Specify as string, e.g. `"8443"`                                              |
+| `providerName`     | ID            | Display name in opencode                                                                                                                         |
+| `providerBasePath` | `/v1`         | Path of the API on the host                                                                                                                      |
+| `providerEnvName`  | `LLM_API_KEY` | Variable with the placeholder in the sandbox. This does not contain the secret itself but only a placeholder that is replaced by sbx on the call. |
+| `defaultModel`     | empty         | Model ID without provider prefix. Empty: the first model of the list, only as long as none is in `opencode.json` yet                             |
 
-## Lokaler Modell-Server
+## Local Model Server
 
-Für ollama, LM Studio, llama.cpp, vLLM und ähnliche Server auf dem eigenen Rechner gibt es ein eigenes Kit, `llm-provider-local`. Es ist die Ausnahme: Ohne `providerKind` gilt `remote`. Der Unterschied zu `remote`:
+For ollama, LM Studio, llama.cpp, vLLM, and similar servers on your own machine, there is a dedicated kit, `llm-provider-local`. It is the exception: without `providerKind`, `remote` applies. The difference from `remote`:
 
-- **HTTP statt HTTPS.** Die API-URL ist `http://<host>:<port><basePath>`.
-- **Kein Secret, kein Binding.** Über HTTP setzt der sbx-Proxy keine Keys ein. Das Kit hat deshalb keine Credential-Capability, und `secrets` und `bindings` entfallen. Das Plugin sendet den festen Key `local`, den lokale Server ignorieren. Einen anderen beliebigen Text setzt du unter `env:` (`LLM_API_KEY: ...`). Er steht dann im Klartext in der Sandbox, also nie ein echtes Secret.
-- **Port einstellbar.** `providerPort` (Default der Vorlage: `11434`, ollama). Freigegeben wird nur dieser Port, für `host.docker.internal` und `localhost`.
-- **Voller Zugriff auf den Server.** Es gibt keine Pfadbeschränkung. Der Agent kann alles aufrufen, was der Server anbietet, z. B. bei ollama auch Modelle laden oder löschen.
+- **HTTP instead of HTTPS.** The API URL is `http://<host>:<port><basePath>`.
+- **No secret, no binding.** Over HTTP, the sbx proxy does not inject keys. The kit therefore has no credential capability, and `secrets` and `bindings` are omitted. The plugin sends the fixed key `local`, which local servers ignore. You can set any other text under `env:` (`LLM_API_KEY: ...`). It then lies in plaintext in the sandbox, so never a real secret.
+- **Port adjustable.** `providerPort` (template default: `11434`, ollama). Only this port is allowed, for `host.docker.internal` and `localhost`.
+- **Full access to the server.** There is no path restriction. The agent can call everything the server offers, e.g. with ollama also load or delete models.
 
-Am einfachsten startest du mit der Vorlage für lokale Server:
+The easiest way to start is with the template for local servers:
 
 ```sh
 sk-init local
 ```
 
-Sie enthält:
+It contains:
 
 ```yaml
 args:
@@ -101,19 +101,19 @@ args:
   providerPort: { default: "11434" }
 ```
 
-Übliche Ports: ollama `11434`, LM Studio `1234`, llama.cpp `8080`, vLLM `8000`.
+Common ports: ollama `11434`, LM Studio `1234`, llama.cpp `8080`, vLLM `8000`.
 
-- **Host:** `host.docker.internal` ist der Rechner, auf dem `sbx` läuft. Lauscht der Server nur auf `127.0.0.1` und ist nicht erreichbar, ihn auf alle Interfaces binden (ollama: `OLLAMA_HOST=0.0.0.0`).
-- **Server läuft nicht:** Dann ist die Modellliste leer und es wird kein Default-Modell gesetzt. Server starten und `sk-restart`, oder das Modell in opencode von Hand wählen.
-- **Nicht geprüft:** Ob `sbx` die Freigabe `localhost:<port>` ohne Rückfrage übernimmt und ob die HTTP-Aufrufe des Plugins durch den Proxy laufen, ist noch nicht gegen das echte `sbx` getestet. `sbx env plan` und `sbx policy log` zeigen es.
+- **Host:** `host.docker.internal` is the machine on which `sbx` runs. If the server only listens on `127.0.0.1` and is not reachable, bind it to all interfaces (ollama: `OLLAMA_HOST=0.0.0.0`).
+- **Server not running:** Then the model list is empty and no default model is set. Start the server and `sk-restart`, or select the model manually in opencode.
+- **Not verified:** Whether `sbx` accepts the permission `localhost:<port>` without asking and whether the plugin's HTTP calls go through the proxy has not yet been tested against the real `sbx`. `sbx env plan` and `sbx policy log` show it.
 
-## Dev-Tools
+## Dev Tools
 
-`mise.sandbox.toml` im Projekt bearbeiten. Nur diese Datei zählt, eine vorhandene `mise.toml` ignoriert die Sandbox. Die Tools werden einmal beim Erstellen installiert. Danach braucht die Sandbox dafür keinen Netzzugang.
+Edit `mise.sandbox.toml` in the project. Only this file counts, an existing `mise.toml` is ignored by the sandbox. The tools are installed once at creation. After that, the sandbox needs no network access for them.
 
-- **Neuer Download-Host:** Ein Tool, das beim `mise install` weitere Hosts braucht, scheitert, solange sie gesperrt sind. Wie du sie freigibst, steht in [Weitere Hosts freigeben](network-access.md).
-- **Fehlende Systembibliothek** (z. B. `libatomic1` für Node): das apt-Paket im ersten Install-Hook von `project-tools` ergänzen.
+- **New download host:** A tool that needs additional hosts during `mise install` fails as long as they are locked. How to allow them is described in [Allowing Additional Hosts](network-access.md).
+- **Missing system library** (e.g. `libatomic1` for Node): add the apt package in the first install hook of `project-tools`.
 
-## Umgebungsvariablen
+## Environment Variables
 
-`env:` in `sbxenv.yaml`, z. B. `JAVA_TOOL_OPTIONS`. Zentral steht `EDITOR: vim`.
+`env:` in `sbxenv.yaml`, e.g. `JAVA_TOOL_OPTIONS`. Centrally there is `EDITOR: vim`.

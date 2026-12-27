@@ -1,22 +1,22 @@
-# Fehlersuche
+# Troubleshooting
 
-Diagnose-Befehle auf dem Host und typische Fälle.
+Diagnostic commands on the host and typical cases.
 
-Auf dem Host:
+On the host:
 
-| Frage                                | Befehl                                                           |
+| Question                             | Command                                                          |
 | ------------------------------------ | ---------------------------------------------------------------- |
-| Was würde sbx tun?                   | `sbx env plan`                                                   |
-| Welche Hosts sind gesperrt?          | `sbx policy log`                                                 |
-| Was passierte bei den Install-Hooks? | `sbx exec <name> -- sh -c 'cat /var/log/*-kits/*/install-*.log'` |
-| Was passierte beim Start?            | `sbx exec <name> -- sh -c 'cat /var/log/*-startup.log'`          |
-| Welche Plugins kennt opencode?       | `sbx exec <name> -- opencode plugin list`                        |
-| Was steht in der TUI-Config?         | `sbx exec <name> -- cat /home/agent/.config/opencode/cli.json`   |
+| What would sbx do?                   | `sbx env plan`                                                   |
+| Which hosts are blocked?             | `sbx policy log`                                                 |
+| What happened at the install hooks?  | `sbx exec <name> -- sh -c 'cat /var/log/*-kits/*/install-*.log'` |
+| What happened at startup?            | `sbx exec <name> -- sh -c 'cat /var/log/*-startup.log'`          |
+| Which plugins does opencode know?    | `sbx exec <name> -- opencode plugin list`                        |
+| What is in the TUI config?           | `sbx exec <name> -- cat /home/agent/.config/opencode/cli.json`   |
 
-Typische Fälle:
+Typical cases:
 
-- **Das Erstellen bricht ab:** Die Ausgabe nennt den Hook und seine Meldung. Danach `sk-remove`, Ursache beheben, `sk-start`.
-- **Eine Kit-Änderung wirkt nicht:** Die Sandbox muss neu erstellt werden. Außerdem prüfen, ob die Änderung wirklich im zentralen Kits-Ordner (`~/.sandkasten/kits` bzw. `$XDG_DATA_HOME/sandkasten/kits`) angekommen ist. Die Kopie im Repository wird nicht automatisch verwendet: `./sk-setup` ausführen, dann `sk-restart`.
-- **`mise install` scheitert mit Verbindungs- oder 403-Fehlern:** Ein Download-Host ist gesperrt. `sbx policy log` nennt ihn. Freigeben wie in [Weitere Hosts freigeben](network-access.md) beschrieben, dann `sk-restart`.
-- **Der Provider zeigt keine Modelle:** `sbx policy log` auf gesperrte Hosts prüfen, und ob `providerId`, `providerHost` und die Schlüssel in `secrets` und `bindings` zusammenpassen.
-- **Das Plugin fehlt in der TUI:** `opencode plugin list` und `cli.json` prüfen. Ohne Anzeige trotz Eintrag: Hat der Key die Berechtigung `manage`?
+- **Creation aborts:** The output names the hook and its message. Then `sk-remove`, fix the cause, `sk-start`.
+- **A kit change has no effect:** The sandbox must be recreated. Also check whether the change really arrived in the central kits folder (`~/.sandkasten/kits` or `$XDG_DATA_HOME/sandkasten/kits`). The copy in the repository is not automatically used: run `./sk-setup`, then `sk-restart`.
+- **`mise install` fails with connection or 403 errors:** A download host is blocked. `sbx policy log` names it. Allow it as described in [Allowing Additional Hosts](network-access.md), then `sk-restart`.
+- **The provider shows no models:** Check `sbx policy log` for blocked hosts, and whether `providerId`, `providerHost`, and the keys in `secrets` and `bindings` match.
+- **The plugin is missing in the TUI:** Check `opencode plugin list` and `cli.json`. No display despite entry: does the key have the `manage` permission?

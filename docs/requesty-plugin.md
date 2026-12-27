@@ -1,10 +1,10 @@
-# Optional: Requesty-Budget-Plugin
+# Optional: Requesty Budget Plugin
 
-Budget, Monatsverbrauch und Kosten je Modell in der opencode-TUI.
+Budget, monthly usage, and cost per model in the opencode TUI.
 
-Das Kit `requesty-plugin` zeigt Budget, Monatsverbrauch und Kosten je Modell in der opencode-TUI (Sidebar, Prompt, `/requesty`). Es nutzt das npm-Paket `@christiangalsterer/opencode-requesty-plugin` und ist nur für Projekte mit Requesty gedacht.
+The kit `requesty-plugin` shows budget, monthly usage, and cost per model in the opencode TUI (sidebar, prompt, `/requesty`). It uses the npm package `@christiangalsterer/opencode-requesty-plugin` and is only intended for projects with Requesty.
 
-Einschalten im Projekt:
+Enable in the project:
 
 ```yaml
 kits:
@@ -20,7 +20,7 @@ bindings:
       domains: [api-v2.requesty.ai]
 ```
 
-Mit Plugin-Optionen:
+With plugin options:
 
 ```yaml
 kits:
@@ -29,17 +29,17 @@ kits:
       options: '{"sidebar":{"showKeyName":true},"prompt":{"showKeyName":true}}'
 ```
 
-Hinweise:
+Notes:
 
-- **Absoluter Pfad:** `~`, `$HOME` und `${HOME}` werden in Kit-Pfaden nicht aufgelöst. `<kits-dir>` steht für den absoluten Pfad zum zentralen Kits-Ordner (`~/.sandkasten/kits` bzw. `$XDG_DATA_HOME/sandkasten/kits`). `sk-init` trägt diesen Pfad automatisch in den auskommentierten Beispielen der Vorlage ein. Er enthält deinen Benutzernamen und passt deshalb nicht in ein gemeinsames Projekt. Für ein Team ist eine Veröffentlichung besser ([Kits veröffentlichen](publishing-kits.md)).
-- **Eigener Service:** Die Management-API (`api-v2.requesty.ai`) ist ein anderer Host als der Router. Sie hat ein eigenes Secret und Binding. Der Key darf derselbe sein, braucht aber die Berechtigung `manage`.
-- **Variablen:** Das Plugin liest `REQUESTY_API_KEY`. Der Modell-Provider nutzt deshalb standardmäßig `LLM_API_KEY`.
-- **Args:** `version`, `options` (JSON-Objekt), `service`, `host`, `envName`.
-- **Netz:** Beim Erstellen `registry.npmjs.org`, zur Laufzeit nur `api-v2.requesty.ai`.
-- **Ohne Requesty:** Kit-Eintrag und die `requesty-management`-Einträge in `secrets` und `bindings` weglassen.
+- **Absolute path:** `~`, `$HOME`, and `${HOME}` are not resolved in kit paths. `<kits-dir>` stands for the absolute path to the central kits folder (`~/.sandkasten/kits` or `$XDG_DATA_HOME/sandkasten/kits`). `sk-init` automatically enters this path in the commented examples of the template. It contains your username and therefore does not fit in a shared project. For a team, publishing is better ([Publishing Kits](publishing-kits.md)).
+- **Own service:** The management API (`api-v2.requesty.ai`) is a different host than the router. It has its own secret and binding. The key may be the same, but needs the `manage` permission.
+- **Variables:** The plugin reads `REQUESTY_API_KEY`. The model provider therefore uses `LLM_API_KEY` by default.
+- **Args:** `version`, `options` (JSON object), `service`, `host`, `envName`.
+- **Network:** `registry.npmjs.org` at creation, only `api-v2.requesty.ai` at runtime.
+- **Without Requesty:** omit the kit entry and the `requesty-management` entries in `secrets` and `bindings`.
 
-So arbeitet das Kit:
+This is how the kit works:
 
-1. Ein Install-Hook (als root) übergibt `~/.config/opencode` und `~/.cache/opencode` an den Benutzer `agent`. Der Hook des opencode-Mixins macht das erst später. Ohne diesen Schritt scheitert `opencode plugin add` mit `EACCES`.
-2. Ein zweiter Install-Hook holt das Paket mit `opencode plugin add` und trägt es in `~/.config/opencode/cli.json` ein. Scheitert das, bricht das Erstellen mit Fehlermeldung ab.
-3. Ein Startup-Hook trägt den Eintrag bei jedem Start erneut ein, weil `opencode-config` die `cli.json` jedes Mal vom Host neu kopiert.
+1. An install hook (as root) chowns `~/.config/opencode` and `~/.cache/opencode` to the user `agent`. The hook of the opencode mixin does this only later. Without this step, `opencode plugin add` fails with `EACCES`.
+2. A second install hook fetches the package with `opencode plugin add` and enters it in `~/.config/opencode/cli.json`. If this fails, creation aborts with an error message.
+3. A startup hook re-enters the entry on every start, because `opencode-config` re-copies `cli.json` from the host every time.

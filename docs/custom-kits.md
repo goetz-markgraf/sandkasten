@@ -1,41 +1,41 @@
-# Eigene Kits
+# Custom Kits
 
-Wo ein Kit liegt, wie man eines schreibt und worauf man achten muss. Zum Weitergeben an ein Team siehe [Kits veröffentlichen](publishing-kits.md).
+Where a kit lives, how to write one, and what to watch out for. For sharing with a team, see [Publishing Kits](publishing-kits.md).
 
-Ein Kit bündelt Tools, Netzfreigaben, Credentials und Startbefehle. Es ist ein Verzeichnis mit einem Descriptor `<verzeichnisname>.yaml`.
+A kit bundles tools, network permissions, credentials, and startup commands. It is a directory with a descriptor `<directoryname>.yaml`.
 
-## Wo ein Kit liegt
+## Where a Kit Lives
 
-| Ort                               | Eintrag in `kits:`                                                       | Wann                                                                                 |
-| --------------------------------- | ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ |
-| **Im Projekt**                    | `./.sbx/mein-kit` (relativ zur `sbxenv.yaml`)                            | Nur dieses Projekt braucht es. Es wandert mit dem Projekt ins Git.                   |
-| **Zentral, für alle**             | `<SK_KITS_DIR>/mein-kit` in `home/.sbxenv.yaml` (`sk-setup` ersetzt es in `~/.sbxenv.yaml` durch den absoluten Pfad unter `~/.sandkasten/kits/` bzw. `$XDG_DATA_HOME/sandkasten/kits/`) | Alle Projekte brauchen es. Der Agent kann es nicht ändern.                           |
-| **Zentral, pro Projekt optional** | absoluter Pfad `<kits-dir>/mein-kit` (`~/.sandkasten/kits/mein-kit` bzw. `$XDG_DATA_HOME/sandkasten/kits/mein-kit`) in der Projektdatei | Nur du nutzt es, aber nicht in jedem Projekt. Beispiel: `requesty-plugin`.           |
-| **Geteilt**                       | Git-URL oder OCI-Referenz in der Projektdatei                            | Ein Team teilt es, ohne Benutzernamen im Pfad. Anleitung: „Ein Kit veröffentlichen“. |
+| Location                          | Entry in `kits:`                                                         | When                                                                                   |
+| --------------------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| **In the project**                | `./.sbx/my-kit` (relative to `sbxenv.yaml`)                               | Only this project needs it. It moves with the project into Git.                        |
+| **Central, for everyone**         | `<SK_KITS_DIR>/my-kit` in `home/.sbxenv.yaml` (`sk-setup` replaces it in `~/.sbxenv.yaml` with the absolute path under `~/.sandkasten/kits/` or `$XDG_DATA_HOME/sandkasten/kits/`) | All projects need it. The agent cannot modify it.                                      |
+| **Central, optional per project** | absolute path `<kits-dir>/my-kit` (`~/.sandkasten/kits/my-kit` or `$XDG_DATA_HOME/sandkasten/kits/my-kit`) in the project file | Only you use it, but not in every project. Example: `requesty-plugin`.                 |
+| **Shared**                        | Git URL or OCI reference in the project file                              | A team shares it without a username in the path. Guide: "Publishing a Kit".            |
 
-Beispiele:
+Examples:
 
 ```yaml
 kits:
-  - ./.sbx/mein-kit
-  - source: ./.sbx/anderes-kit
+  - ./.sbx/my-kit
+  - source: ./.sbx/other-kit
     args:
-      flag: wert
-  - <kits-dir>/requesty-plugin # absoluter Pfad zu ~/.sandkasten/kits bzw. $XDG_DATA_HOME/sandkasten/kits
-  - source: "git+https://github.com/<name>/<project>&dir=mein-kit"
+      flag: value
+  - <kits-dir>/requesty-plugin # absolute path to ~/.sandkasten/kits or $XDG_DATA_HOME/sandkasten/kits
+  - source: "git+https://github.com/<name>/<project>&dir=my-kit"
   - docker.io/<namespace>/tool:1.0.0
 ```
 
-Die Liste wird an die zentralen Kits angehängt. Für Git und OCI gilt:
+The list is appended to the central kits. For Git and OCI:
 
-- Quellen außer Docker Hub brauchen `sbx settings set kit.allowedSources '["docker.io/","github.com/<ORG>/"]'`. Die Einstellung ersetzt die ganze Liste.
-- Git-Kits mit `ref=<Commit>` und OCI-Kits mit Tag oder Digest festlegen.
+- Sources other than Docker Hub need `sbx settings set kit.allowedSources '["docker.io/","github.com/<ORG>/"]'`. The setting replaces the entire list.
+- Pin Git kits with `ref=<commit>` and OCI kits with tag or digest.
 
-Wie ein Kit ohne Benutzernamen im Pfad zu den Projekten kommt, steht in [Kits veröffentlichen](publishing-kits.md).
+How a kit gets to the projects without a username in the path is described in [Publishing Kits](publishing-kits.md).
 
-## Ein Kit schreiben
+## Writing a Kit
 
-Beispiel: `.sbx/postgres-client/postgres-client.yaml` im Projekt. Das Kit installiert beim Erstellen ein apt-Paket und gibt zur Laufzeit einen Host frei.
+Example: `.sbx/postgres-client/postgres-client.yaml` in the project. The kit installs an apt package at creation and allows a host at runtime.
 
 ```yaml
 # syntax=docker/sandbox-kit:3
@@ -71,7 +71,7 @@ capabilities:
           description: Install psql
 ```
 
-Eintrag im Projekt:
+Entry in the project:
 
 ```yaml
 kits:
@@ -80,51 +80,51 @@ kits:
       dbHost: db.dev.example.com
 ```
 
-## Bausteine
+## Building Blocks
 
-| Baustein               | Zweck                                                                                                                                                                        |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `kind: mixin`          | Ergänzt einen Workload (hier `sbx/shell`). Eigene Kits sind fast immer Mixins.                                                                                               |
-| `args`                 | Parameter, im Descriptor als `${{ kit.args.name }}`. `default` oder `required: true`, dazu `pattern` oder `enum`. Mit `env: NAME` landet der Wert als Variable im Container. |
-| `network-policy@1`     | `install.allow`: nur während der Install-Hooks offen. `runtime.allow`: dauerhaft. Hosts mit Port, z. B. `host:443`.                                                          |
-| `credential@1`         | Proxy-verwalteter Key: `service`, `phase`, `apiKey.name` (Platzhalter-Variable), `inject` (Domain, Header, Format). Die Domain muss in `network-policy` freigegeben sein.    |
-| `lifecycle@1`          | `install`: einmal beim Erstellen, Netz offen. `startup`: bei jedem Start. `files`: schreibt Dateien. Ein Hook sieht nur die in `env` genannten Variablen.                    |
-| `requires`, `provides` | Abhängigkeiten zwischen Kits, z. B. `requires: ["mise"]`, damit `sbx/mise` zuerst läuft.                                                                                     |
+| Building Block        | Purpose                                                                                                                                                     |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `kind: mixin`         | Extends a workload (here `sbx/shell`). Custom kits are almost always mixins.                                                                                |
+| `args`                | Parameters, referenced in the descriptor as `${{ kit.args.name }}`. `default` or `required: true`, plus `pattern` or `enum`. With `env: NAME` the value lands as a variable in the container. |
+| `network-policy@1`    | `install.allow`: only open during install hooks. `runtime.allow`: permanent. Hosts with port, e.g. `host:443`.                                             |
+| `credential@1`        | Proxy-managed key: `service`, `phase`, `apiKey.name` (placeholder variable), `inject` (domain, header, format). The domain must be allowed in `network-policy`. |
+| `lifecycle@1`         | `install`: once at creation, network open. `startup`: on every start. `files`: writes files. A hook only sees the variables named in `env`.                |
+| `requires`, `provides` | Dependencies between kits, e.g. `requires: ["mise"]` so that `sbx/mise` runs first.                                                                        |
 
-Weiter in der sbx-Doku (Abschnitt „Kits“) und in der Spezifikation `docker/sandbox-kit-spec`.
+More in the sbx docs (section "Kits") and in the specification `docker/sandbox-kit-spec`.
 
-## Credentials in eigenen Kits
+## Credentials in Custom Kits
 
-Ein Kit nennt nur den Service, nie den Key:
+A kit only names the service, never the key:
 
-1. Das Kit deklariert `credential@1` mit `service: mein-dienst`.
-2. Die Projektdatei liefert Key und Freigabe:
+1. The kit declares `credential@1` with `service: my-service`.
+2. The project file provides key and permission:
    ```yaml
    secrets:
-     mein-dienst:
+     my-service:
        ref: op://Vault/Item/password
    bindings:
-     mein-dienst:
+     my-service:
        apiKey:
          domains: [api.example.com]
    ```
 
-Pro Service und Phase darf nur ein Kit zuständig sein.
+Only one kit may be responsible per service and phase.
 
-## Regeln und Fallen
+## Rules and Pitfalls
 
-- **Hook-Reihenfolge:** Install-Hooks laufen in Kit-Reihenfolge. Der Hook von `sbx/opencode-mixin`, der `~/.config/opencode` an `agent` übergibt, läuft **nach** den Hooks unserer Kits. Ein Kit, das dort schreibt, setzt den Besitzer vorher selbst (siehe `requesty-plugin`).
-- **Fehler nicht verschlucken:** Ein Install-Hook mit `exit 0` am Ende meldet immer Erfolg. Bei Dingen, die da sein müssen, den Fehler durchreichen. sbx zeigt dann die Ausgabe des Hooks.
-- **Startup-Hooks** laufen bei jedem Start und müssen mehrfach laufen können.
-- **`cli.json`:** `opencode-config` überschreibt sie bei jedem Start, behält aber die `plugins`, die ein Kit eingetragen hat. TUI-Plugins gehören dorthin. Plugin-Kits sollten sich im Startup-Hook erneut eintragen.
-- **Kit-Name:** Bei lokalen Kits ist der Verzeichnisname der Name. Er sollte unter allen Kits der Sandbox eindeutig sein.
-- **Dateien und Variablen:** Zwei Kits dürfen nicht dieselbe Datei in `lifecycle.files` schreiben. Dieselbe Umgebungsvariable zu setzen vermeiden. Deshalb nutzt der Provider `LLM_API_KEY` und das Plugin `REQUESTY_API_KEY`.
-- **Änderungen:** Nach Änderungen an einem Kit `sbx env rm` und `sbx env run`. Eine vorhandene Sandbox behält ihre Kits. sbx baut Kit-Images aus lokalen Verzeichnissen nur neu, wenn sich der Inhalt ändert.
+- **Hook order:** Install hooks run in kit order. The hook from `sbx/opencode-mixin` that chowns `~/.config/opencode` to `agent` runs **after** the hooks of our kits. A kit that writes there sets the owner itself beforehand (see `requesty-plugin`).
+- **Don't swallow errors:** An install hook with `exit 0` at the end always reports success. For things that must be there, propagate the error. sbx then shows the hook's output.
+- **Startup hooks** run on every start and must be able to run multiple times.
+- **`cli.json`:** `opencode-config` overwrites it on every start, but keeps the `plugins` that a kit has entered. TUI plugins belong there. Plugin kits should re-register in the startup hook.
+- **Kit name:** For local kits, the directory name is the name. It should be unique among all kits of the sandbox.
+- **Files and variables:** Two kits must not write the same file in `lifecycle.files`. Avoid setting the same environment variable. Therefore the provider uses `LLM_API_KEY` and the plugin uses `REQUESTY_API_KEY`.
+- **Changes:** After changes to a kit, run `sbx env rm` and `sbx env run`. An existing sandbox keeps its kits. sbx only rebuilds kit images from local directories when the content changes.
 
-## Sicherheit bei Projekt-Kits
+## Security with Project Kits
 
-Ein Kit im Projektverzeichnis ist für den Agenten schreibbar. Die Änderung wirkt erst beim nächsten Erstellen der Sandbox. Das ist der Unterschied zu zentralen Kits.
+A kit in the project directory is writable by the agent. The change only takes effect at the next creation of the sandbox. This is the difference from central kits.
 
-- Änderungen an `.sbx/` vor dem Neuerstellen mit `git diff` und `sbx env plan` prüfen.
-- Host-Befehle (`lifecycle.initialize`) gehören nicht in Projekt-Kits oder die Projektdatei, sondern nur in `~/.sbxenv.yaml`.
-- Eine Netzfreigabe oder ein `credential@1` in einem Projekt-Kit erweitert, was die Sandbox erreichen darf. Der Plan zeigt das.
+- Review changes to `.sbx/` before recreating with `git diff` and `sbx env plan`.
+- Host commands (`lifecycle.initialize`) do not belong in project kits or the project file, only in `~/.sbxenv.yaml`.
+- A network permission or a `credential@1` in a project kit expands what the sandbox may reach. The plan shows this.

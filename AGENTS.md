@@ -10,12 +10,12 @@ Template/tooling that runs opencode inside a Docker Sandbox (`sbx`). It is confi
   - `home/.sbxenv.yaml`: central defaults, including the only host command (`lifecycle.initialize`). `sk-setup` substitutes `<SK_KITS_DIR>`, `<SK_HISTORY_DIR>`, `<SK_CONFIG_STAGE_DIR>`, and `<OPENCODE_CONFIG_DIR>` with the resolved absolute paths because `sbx` does not expand `~` or env vars.
   - `home/.sandkasten/kits/{llm-provider-remote,llm-provider-local,opencode-config,project-tools,requesty-plugin}/<name>.yaml`: kits. The descriptor file name must equal the directory name.
   - `home/.sandkasten/templates/sbxenv.yaml` (and `sbxenv-local.yaml` for `sk-init local`): source for `sk-init`. Its `<SK_KITS_DIR>` placeholder (and legacy `<HOME>`) is substituted with the resolved absolute kits path, because sbx does not expand `~` or `$HOME` in kit paths.
-- `docs/`: German user documentation, linked from `README.md`.
+- `docs/`: English user documentation, linked from `README.md`.
 - `/sbxenv.yaml` at the repo root is gitignored and machine-specific (it is this repo's own sandbox config, with an absolute `/Users/dragon/...` kit path). Don't commit it or treat it as a template.
 
 ## Conventions
 
-- Docs and README are in German. YAML and bash comments, and script messages, are in English. Keep each in its language.
+- Docs and README are in English. YAML and bash comments, and script messages, are in English.
 - Everything shared between projects belongs in `home/` (it is later copies to the host, outside the workspace, so the agent can't edit it). The project's `sbxenv.yaml` stays minimal. Don't move host commands (`lifecycle.initialize`) into the project file or project kits. That is a deliberate security boundary.
 - `~/.sbxenv.yaml` picks the kit `llm-provider-${{ env.args.providerKind }}` (`remote` default, `local` for plain-HTTP servers without credential). Both kits must keep the same arg names, because one `args:` block feeds either.
 - Never put provider, secret or binding config in `home/.sbxenv.yaml`. Those are per project.

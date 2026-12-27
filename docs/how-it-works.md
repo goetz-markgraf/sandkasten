@@ -1,107 +1,107 @@
-# So funktioniert es
+# How It Works
 
-Aufbau der Konfiguration, Zusammenspiel von Host und Sandbox, Kits und Schutzmechanismen.
+Configuration structure, interaction between host and sandbox, kits, and protection mechanisms.
 
-Die Konfiguration ist zweigeteilt:
+The configuration is split in two:
 
-- **Zentral** im Home-Verzeichnis liegt, was für alle Projekte gleich ist.
-- **Im Projekt** liegen nur ein oder zwei Dateien: `sbxenv.yaml` und, wenn die Sandbox Dev-Tools braucht, `mise.sandbox.toml`.
+- **Centrally** in the home directory is what is the same for all projects.
+- **In the project** there are only one or two files: `sbxenv.yaml` and, if the sandbox needs dev tools, `mise.sandbox.toml`.
 
 ```
-~/                                   # Home-Verzeichnis (Default ohne XDG_*_HOME)
-├── .sbxenv.yaml                     # zentrale Defaults für alle Projekte (von sbx erwartet)
-├── .config/opencode/                # optional, gehört dir: Theme und Shortcuts (oder $XDG_CONFIG_HOME/opencode)
+~/                                   # home directory (default without XDG_*_HOME)
+├── .sbxenv.yaml                     # central defaults for all projects (expected by sbx)
+├── .config/opencode/                # optional, belongs to you: theme and shortcuts (or $XDG_CONFIG_HOME/opencode)
 └── .sandkasten/
-    ├── history/                     # Historie je Sandbox (oder $XDG_STATE_HOME/sandkasten/history)
-    ├── config-stage/                # Staging für opencode-Config (oder $XDG_CACHE_HOME/sandkasten/config-stage)
+    ├── history/                     # history per sandbox (or $XDG_STATE_HOME/sandkasten/history)
+    ├── config-stage/                # staging for opencode config (or $XDG_CACHE_HOME/sandkasten/config-stage)
     ├── templates/
-    │   └── sbxenv.yaml              # Vorlage für sk-init (oder $XDG_CONFIG_HOME/sandkasten/templates)
-    └── kits/                        # zentrale Kits (oder $XDG_DATA_HOME/sandkasten/kits)
-        ├── llm-provider-remote/     #   Modell-Provider per HTTPS: Key, Netz, Modellliste
-        ├── llm-provider-local/      #   lokaler Modell-Server per HTTP: Netz, Modellliste, kein Key
-        ├── opencode-config/         #   Theme und Shortcuts vom Host
-        ├── project-tools/           #   Dev-Tools aus mise.sandbox.toml
-        └── requesty-plugin/         #   optional: Budget-Anzeige für Requesty
+    │   └── sbxenv.yaml              # template for sk-init (or $XDG_CONFIG_HOME/sandkasten/templates)
+    └── kits/                        # central kits (or $XDG_DATA_HOME/sandkasten/kits)
+        ├── llm-provider-remote/     #   model provider via HTTPS: key, network, model list
+        ├── llm-provider-local/      #   local model server via HTTP: network, model list, no key
+        ├── opencode-config/         #   theme and shortcuts from the host
+        ├── project-tools/           #   dev tools from mise.sandbox.toml
+        └── requesty-plugin/         #   optional: budget display for Requesty
 
-<projekt>/                           # Workspace und Startverzeichnis
-├── sbxenv.yaml                      # Name, Provider, Secrets, optionale Kits
-└── mise.sandbox.toml                # Dev-Tools dieses Projekts
+<project>/                           # workspace and starting directory
+├── sbxenv.yaml                      # name, provider, secrets, optional kits
+└── mise.sandbox.toml                # dev tools of this project
 ```
 
-Dieses Repository ist so aufgebaut:
+This repository is structured as follows:
 
 ```
-sk-setup                             # richtet den Host ein (siehe installation.md)
+sk-setup                             # sets up the host (see installation.md)
 bin/                                 # sk-init, sk-start, sk-restart, sk-remove
-home/                                # Vorlage für das Home-Verzeichnis, sk-setup kopiert es nach ~
-docs/                                # ausführliche Dokumentation
+home/                                # template for the home directory, sk-setup copies it to ~
+docs/                                # detailed documentation
 ```
 
-## Wie sbx beides zusammensetzt
+## How sbx Combines Both
 
-`sk-start` benutzt `sbx env`, um die Sandbox aufzubauen.
+`sk-start` uses `sbx env` to build the sandbox.
 
-`sbx env run` führt `~/.sbxenv.yaml` und `./sbxenv.yaml` zusammen:
+`sbx env run` merges `~/.sbxenv.yaml` and `./sbxenv.yaml`:
 
-| Teil                         | Regel                                                       |
-| ---------------------------- | ----------------------------------------------------------- |
-| Einzelwerte                  | Das Projekt überschreibt die Defaults.                      |
-| `args`                       | Je Name. Das Projekt überschreibt einzelne `default`-Werte. |
-| `kits`                       | Die Listen werden aneinandergehängt.                        |
-| `secrets`, `bindings`, `env` | Je Schlüssel zusammengeführt.                               |
-| `additionalWorkspaces`       | Aneinandergehängt. Gleiches `target` ersetzt den Eintrag.   |
-| `entrypoint`, `cmd`          | Spätere Listen ersetzen frühere.                            |
+| Part                           | Rule                                                             |
+| ------------------------------ | ---------------------------------------------------------------- |
+| Single values                  | The project overrides the defaults.                              |
+| `args`                         | By name. The project overrides individual `default` values.      |
+| `kits`                         | The lists are concatenated.                                      |
+| `secrets`, `bindings`, `env`   | Merged by key.                                                   |
+| `additionalWorkspaces`         | Concatenated. Same `target` replaces the entry.                  |
+| `entrypoint`, `cmd`            | Later lists replace earlier ones.                                |
 
-Zwei Regeln:
+Two rules:
 
-- `name` darf nur in `./sbxenv.yaml` (im Projekt) stehen.
-- Wer `sbx env` einen Pfad übergibt, überspringt `~/.sbxenv.yaml`. Deshalb immer **ohne Pfad aus dem Projektordner** starten.
+- `name` may only appear in `./sbxenv.yaml` (in the project).
+- If you pass a path to `sbx env`, it skips `~/.sbxenv.yaml`. Therefore always start **without a path from the project folder**.
 
-## Was zentral steht
+## What Lives Centrally
 
-`~/.sbxenv.yaml` enthält:
+`~/.sbxenv.yaml` contains:
 
-- den Agent `shell`, der `opencode` in einer Login-Shell startet (damit die mise-Tools im `PATH` sind),
-- den Workspace `${{ env.projectDir }}`, also das Verzeichnis, aus dem man startet,
-- die Liste der globalen Kits, die in jede Sandbox geladen werden sollen,
-- einen Host-Befehl (`lifecycle.initialize`), der den Historie-Ordner anlegt und die opencode-Config bereitstellt,
-- die Mounts für Historie und Config,
-- generische Defaults wie `providerBasePath` und `EDITOR`.
+- the agent `shell`, which starts `opencode` in a login shell (so that the mise tools are in `PATH`),
+- the workspace `${{ env.projectDir }}`, i.e. the directory you start from,
+- the list of global kits that should be loaded into every sandbox,
+- a host command (`lifecycle.initialize`) that creates the history folder and provides the opencode config,
+- the mounts for history and config,
+- generic defaults like `providerBasePath` and `EDITOR`.
 
-Dort stehen **kein Provider, kein Secret und kein Binding**. Das legt jedes Projekt selbst fest.
+There is **no provider, no secret, and no binding** there. Each project defines that itself.
 
-## Die Kits
+## The Kits
 
-Kits haben kein Dockerfile. Alles steht im Descriptor (`<name>.yaml`).
+Kits have no Dockerfile. Everything is in the descriptor (`<name>.yaml`).
 
-| Kit                  | Herkunft                          | Aufgabe                                                                                           |
-| -------------------- | --------------------------------- | ------------------------------------------------------------------------------------------------- |
-| `sbx/shell`          | Docker                            | Basis: Debian, bash, git, Benutzer `agent`, vim, jq                                               |
-| `sbx/opencode-mixin` | Docker                            | opencode 2.x                                                                                      |
-| `sbx/mise`           | Docker                            | `mise`                                                                                            |
-| `project-tools`      | zentral                           | `mise install` beim Erstellen (Download-Netz nur währenddessen), Sandbox-Hinweis für den Agenten  |
-| `llm-provider-remote` | zentral (Standard)               | Key-Injection und Netzfreigabe für einen HTTPS-Host, Plugin mit dynamischer Modellliste, Default-Modell |
-| `llm-provider-local` | zentral, nur bei `providerKind: local` | Netzfreigabe für einen lokalen Modell-Server per HTTP (ohne Key), Plugin mit dynamischer Modellliste, Default-Modell |
-| `opencode-config`    | zentral                           | kopiert `cli.json` und `themes/` vom Host bei jedem Start                                         |
-| `requesty-plugin`    | zentral, **pro Projekt optional** | Budget und Verbrauch des Requesty-Keys in der opencode-TUI                                        |
+| Kit                    | Origin                            | Task                                                                                                     |
+| ---------------------- | --------------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `sbx/shell`            | Docker                            | Base: Debian, bash, git, user `agent`, vim, jq                                                           |
+| `sbx/opencode-mixin`   | Docker                            | opencode 2.x                                                                                             |
+| `sbx/mise`             | Docker                            | `mise`                                                                                                   |
+| `project-tools`        | central                           | `mise install` at creation (download network only during that), sandbox hint for the agent               |
+| `llm-provider-remote`  | central (default)                 | Key injection and network permission for an HTTPS host, plugin with dynamic model list, default model    |
+| `llm-provider-local`   | central, only with `providerKind: local` | Network permission for a local model server via HTTP (no key), plugin with dynamic model list, default model |
+| `opencode-config`      | central                           | copies `cli.json` and `themes/` from the host on every start                                             |
+| `requesty-plugin`      | central, **optional per project** | Budget and usage of the Requesty key in the opencode TUI                                                 |
 
-## Hintergründe
+## Background
 
-- **Credential:** Die Sandbox sieht nur einen Platzhalter in `LLM_API_KEY` (mit dem Plugin-Kit auch in `REQUESTY_API_KEY`). Der Host-Proxy setzt den echten Key nur für den Provider-Host.
-- **Netz:** Standard ist „alles gesperrt“. Zur Laufzeit offen sind der API-Host, die Doku-Hosts und GitHub (`github.com`, `api.github.com`) aus `project-tools` und die Hosts des opencode-Mixins. Die Download-Hosts für die Tools sind nur während `mise install` beim Erstellen offen.
-- **mise:** `MISE_OVERRIDE_CONFIG_FILENAMES=mise.sandbox.toml` steht im Container-Env, mise liest nur diese Datei. Der Install-Hook führt einmal `mise trust` aus. Das Docker-Kit `sbx/mise` trägt dagegen `MISE_TRUSTED_CONFIG_PATHS="/"` in die `~/.bashrc` ein. In interaktiven Shells vertraut mise damit jeder Datei. Das lässt sich hier nicht ändern.
-- **opencode-Config:** Der Host-Befehl kopiert aus `~/.config/opencode` (bzw. `$XDG_CONFIG_HOME/opencode`) nur `cli.json` und `themes/` nach `~/.sandkasten/config-stage/<name>/` (bzw. `$XDG_CACHE_HOME/sandkasten/config-stage/<name>/`). Der Ordner ist read-only nach `~/.host-config/opencode` gemountet. `opencode-config` kopiert bei jedem Start nach `~/.config/opencode`. Nicht kopiert werden:
-  - `AGENTS.md`, `agents/`, `commands/`, `skills/`: Host-Anweisungen (Mac, Nix usw.) wären in der Sandbox falsch. Das Projekt bringt seine eigenen mit.
-  - `opencode.json`: damit der Host-Provider nicht mit dem Plugin kollidiert und keine Key-Hinweise mitkommen.
-  - `plugins/` und das Feld `plugins` der `cli.json`: Host-Plugins bräuchten Netzfreigaben.
-- **`config-stage`:** Der Ordner enthält nur generierte Kopien und wird bei jedem Start neu befüllt. Er liegt daher unter `~/.sandkasten/config-stage/` (bzw. `$XDG_CACHE_HOME/sandkasten/config-stage/`).
-- **Hinweis für den Agenten:** Der letzte Install-Hook von `project-tools` schreibt einen Abschnitt in die globale `~/.config/opencode/AGENTS.md` der Sandbox: eingeschränktes Netz, installierte Tools (`mise ls`). Die `AGENTS.md` des Projekts bleibt unberührt.
-- **Modellliste:** Das Plugin `~/.config/opencode/plugins/<providerId>.ts` fragt beim Start `<basePath>/models` ab und registriert Provider und Modelle bei opencode.
-- **Historie:** `~/.sandkasten/history/<name>/` (bzw. `$XDG_STATE_HOME/sandkasten/history/<name>/`) ist als `~/.local/share/opencode` gemountet. Jede Sandbox braucht einen eigenen Ordner, weil jede ihren eigenen opencode-Server mit eigener SQLite-DB startet. Da sbx weder `~` noch Umgebungsvariablen expandiert, trägt `sk-setup` die konkreten absoluten Pfade in `~/.sbxenv.yaml` ein. Der Name wird als Verzeichnisname benutzt (auch mit `rm -rf`). Das Muster von `sandboxName` schließt `..`, `/` und `'` aus.
+- **Credential:** The sandbox only sees a placeholder in `LLM_API_KEY` (with the plugin kit also in `REQUESTY_API_KEY`). The host proxy injects the real key only for the provider host.
+- **Network:** Default is "everything locked". At runtime, the API host, the documentation hosts, and GitHub (`github.com`, `api.github.com`) from `project-tools` and the hosts of the opencode mixin are open. The download hosts for the tools are only open during `mise install` at creation time.
+- **mise:** `MISE_OVERRIDE_CONFIG_FILENAMES=mise.sandbox.toml` is in the container env, mise only reads this file. The install hook runs `mise trust` once. The Docker kit `sbx/mise`, on the other hand, writes `MISE_TRUSTED_CONFIG_PATHS="/"` into `~/.bashrc`. In interactive shells, mise thus trusts every file. This cannot be changed here.
+- **opencode config:** The host command copies only `cli.json` and `themes/` from `~/.config/opencode` (or `$XDG_CONFIG_HOME/opencode`) to `~/.sandkasten/config-stage/<name>/` (or `$XDG_CACHE_HOME/sandkasten/config-stage/<name>/`). The folder is mounted read-only to `~/.host-config/opencode`. `opencode-config` copies to `~/.config/opencode` on every start. Not copied:
+  - `AGENTS.md`, `agents/`, `commands/`, `skills/`: host instructions (Mac, Nix, etc.) would be wrong in the sandbox. The project brings its own.
+  - `opencode.json`: so that the host provider doesn't collide with the plugin and no key hints come along.
+  - `plugins/` and the `plugins` field of `cli.json`: host plugins would need network permissions.
+- **`config-stage`:** The folder contains only generated copies and is refilled on every start. It therefore lives under `~/.sandkasten/config-stage/` (or `$XDG_CACHE_HOME/sandkasten/config-stage/`).
+- **Hint for the agent:** The last install hook of `project-tools` writes a section into the global `~/.config/opencode/AGENTS.md` of the sandbox: restricted network, installed tools (`mise ls`). The project's `AGENTS.md` remains untouched.
+- **Model list:** The plugin `~/.config/opencode/plugins/<providerId>.ts` queries `<basePath>/models` at startup and registers provider and models with opencode.
+- **History:** `~/.sandkasten/history/<name>/` (or `$XDG_STATE_HOME/sandkasten/history/<name>/`) is mounted as `~/.local/share/opencode`. Each sandbox needs its own folder because each starts its own opencode server with its own SQLite DB. Since sbx expands neither `~` nor environment variables, `sk-setup` enters the concrete absolute paths in `~/.sbxenv.yaml`. The name is used as directory name (also with `rm -rf`). The pattern of `sandboxName` excludes `..`, `/`, and `'`.
 
-## Schutz der Konfiguration
+## Configuration Protection
 
-- `~/.sbxenv.yaml` und das zentrale `kits/`-Verzeichnis (`~/.sandkasten/kits/` bzw. `$XDG_DATA_HOME/sandkasten/kits/`) liegen außerhalb jedes Workspaces. Der Agent kann sie nicht ändern. Das entspricht der Empfehlung der sbx-Doku.
-- `sbxenv.yaml` des Projekts liegt im Workspace-Root. sbx mountet sie dort schreibgeschützt. Sie enthält keine Host-Befehle.
-- Alle Host-Befehle stehen in `lifecycle.initialize` von `~/.sbxenv.yaml`. Sie erscheinen im Plan und brauchen Zustimmung. Den Plan vor dem Bestätigen prüfen.
-- `mise.sandbox.toml` und Projekt-Kits sind schreibbar. Änderungen wirken erst beim nächsten Erstellen. Vorher `git diff` und `sbx env plan`.
+- `~/.sbxenv.yaml` and the central `kits/` directory (`~/.sandkasten/kits/` or `$XDG_DATA_HOME/sandkasten/kits/`) lie outside every workspace. The agent cannot modify them. This corresponds to the recommendation of the sbx docs.
+- The project's `sbxenv.yaml` lies in the workspace root. sbx mounts it there read-only. It contains no host commands.
+- All host commands are in `lifecycle.initialize` of `~/.sbxenv.yaml`. They appear in the plan and need approval. Review the plan before confirming.
+- `mise.sandbox.toml` and project kits are writable. Changes only take effect at the next creation. Before that, run `git diff` and `sbx env plan`.

@@ -1,19 +1,19 @@
-# Weitere Hosts freigeben
+# Allowing Additional Hosts
 
-In `sbxenv.yaml` gibt es **kein Feld für Netzregeln**.
+In `sbxenv.yaml` there is **no field for network rules**.
 
-Freigaben stehen immer in einem Kit (`network-policy@1`) oder in der Host-Richtlinie. Welche Hosts fehlen, zeigt `sbx policy log` nach einem fehlgeschlagenen Start.
+Permissions always live in a kit (`network-policy@1`) or in the host policy. `sbx policy log` shows which hosts are missing after a failed start.
 
-| Wofür | Weg | Gilt für |
-| ----- | --- | -------- |
-| Ein Projekt braucht Download-Hosts für seine mise-Tools (nur beim Erstellen) | **Projekt-Kit** mit `install.allow` (siehe [Projekt-Kit anlegen](#projekt-kit-anlegen)) | dieses Projekt |
-| Ein Projekt braucht einen Host dauerhaft, z. B. eine API oder Doku | **Projekt-Kit** mit `runtime.allow` | dieses Projekt |
-| Alle Projekte brauchen den Host | `install.allow` oder `runtime.allow` in `project-tools/project-tools.yaml` (im Repository: `home/.sandkasten/kits/…`, installiert unter `~/.sandkasten/kits/` bzw. `$XDG_DATA_HOME/sandkasten/kits/`), dann `./sk-setup` | alle Projekte |
-| Schnell ausprobieren | `sbx policy allow network --sandbox <name> <host>` | nur diese Sandbox, dauerhaft, nicht im Projekt gespeichert |
+| For what | Way | Applies to |
+| -------- | --- | ---------- |
+| A project needs download hosts for its mise tools (only at creation) | **Project kit** with `install.allow` (see [Creating a Project Kit](#creating-a-project-kit)) | this project |
+| A project needs a host permanently, e.g. an API or documentation | **Project kit** with `runtime.allow` | this project |
+| All projects need the host | `install.allow` or `runtime.allow` in `project-tools/project-tools.yaml` (in the repository: `home/.sandkasten/kits/…`, installed under `~/.sandkasten/kits/` or `$XDG_DATA_HOME/sandkasten/kits/`), then `./sk-setup` | all projects |
+| Quick try | `sbx policy allow network --sandbox <name> <host>` | only this sandbox, permanent, not stored in the project |
 
-## Projekt-Kit anlegen
+## Creating a Project Kit
 
-Beispiel für Rust:
+Example for Rust:
 
 `.sbx/mise-hosts/mise-hosts.yaml`
 ```yaml
@@ -37,7 +37,7 @@ capabilities:
           - docs.rs:443
 ```
 
-Das Kit in die `sbxenv.yaml` aufnehmen:
+Add the kit to `sbxenv.yaml`:
 
 `sbxenv.yaml`
 ```yaml
@@ -45,12 +45,12 @@ kits:
   - ./.sbx/mise-hosts
 ```
 
-- **`install.allow`** ist nur offen, solange die Install-Hooks laufen, und danach wieder zu. Das passt zu mise, weil die Tools einmal beim Erstellen installiert werden. **`runtime.allow`** ist dauerhaft offen und braucht den Port (`host:443`).
-- **Der Pfad** ist relativ zur `sbxenv.yaml`. Der Verzeichnisname (`mise-hosts`) ist der Kit-Name und muss zum Descriptor (`mise-hosts.yaml`) passen.
-- **Wirkt erst nach `sk-restart`.** Die Sandbox behält ihre alten Regeln, bis sie neu erstellt wird.
-- **Hosts mit Wildcard** gehen auch (`*.example.com`). Je enger, desto besser: Jede Freigabe ist ein Host, den der Agent erreicht.
-- **Beispiele für typische Hosts:** Rust `crates.io`, `static.crates.io`, `static.rust-lang.org`; Maven `repo.maven.apache.org`; Python `pypi.org`, `files.pythonhosted.org`. Weitere stehen als Kommentar in `project-tools.yaml`.
-- **Sicherheit:** Ein Projekt-Kit ist für den Agenten schreibbar. Er könnte sich dort beim nächsten Erstellen mehr Hosts freigeben. Vor dem Neuerstellen `git diff` und `sbx env plan` prüfen (siehe [Sicherheit bei Projekt-Kits](custom-kits.md#sicherheit-bei-projekt-kits)).
-- **Nicht dafür geeignet:** `lifecycle` in der Projektdatei mit `sbx policy allow`. Host-Befehle gehören nur in `~/.sbxenv.yaml`.
+- **`install.allow`** is only open while the install hooks run, and closes again afterwards. This fits mise because the tools are installed once at creation. **`runtime.allow`** is permanently open and needs the port (`host:443`).
+- **The path** is relative to `sbxenv.yaml`. The directory name (`mise-hosts`) is the kit name and must match the descriptor (`mise-hosts.yaml`).
+- **Only takes effect after `sk-restart`.** The sandbox keeps its old rules until it is recreated.
+- **Hosts with wildcard** also work (`*.example.com`). The narrower, the better: every permission is a host the agent can reach.
+- **Examples for typical hosts:** Rust `crates.io`, `static.crates.io`, `static.rust-lang.org`; Maven `repo.maven.apache.org`; Python `pypi.org`, `files.pythonhosted.org`. More are listed as comments in `project-tools.yaml`.
+- **Security:** A project kit is writable by the agent. It could allow itself more hosts there at the next creation. Review with `git diff` and `sbx env plan` before recreating (see [Security with Project Kits](custom-kits.md#security-with-project-kits)).
+- **Not suitable for this:** `lifecycle` in the project file with `sbx policy allow`. Host commands only belong in `~/.sbxenv.yaml`.
 
-Mehr zum Aufbau eines Kits steht in [Eigene Kits](custom-kits.md#ein-kit-schreiben).
+More about the structure of a kit is in [Custom Kits](custom-kits.md#writing-a-kit).
