@@ -94,6 +94,7 @@ Kits haben kein Dockerfile. Alles steht im Descriptor (`<name>.yaml`).
   - `AGENTS.md`, `agents/`, `commands/`, `skills/`: Host-Anweisungen (Mac, Nix usw.) wären in der Sandbox falsch. Das Projekt bringt seine eigenen mit.
   - `opencode.json`: damit der Host-Provider nicht mit dem Plugin kollidiert und keine Key-Hinweise mitkommen.
   - `plugins/` und das Feld `plugins` der `cli.json`: Host-Plugins bräuchten Netzfreigaben.
+- **`config-stage`:** Der Ordner enthält nur generierte Kopien und wird bei jedem Start neu befüllt. Er liegt daher unter `~/.sandkasten/config-stage/` (bzw. `$XDG_CACHE_HOME/sandkasten/config-stage/`).
 - **Hinweis für den Agenten:** Der letzte Install-Hook von `project-tools` schreibt einen Abschnitt in die globale `~/.config/opencode/AGENTS.md` der Sandbox: eingeschränktes Netz, installierte Tools (`mise ls`). Die `AGENTS.md` des Projekts bleibt unberührt.
 - **Modellliste:** Das Plugin `~/.config/opencode/plugins/<providerId>.ts` fragt beim Start `<basePath>/models` ab und registriert Provider und Modelle bei opencode.
 - **Historie:** `~/.sandkasten/history/<name>/` (bzw. `$XDG_STATE_HOME/sandkasten/history/<name>/`) ist als `~/.local/share/opencode` gemountet. Jede Sandbox braucht einen eigenen Ordner, weil jede ihren eigenen opencode-Server mit eigener SQLite-DB startet. Da sbx weder `~` noch Umgebungsvariablen expandiert, trägt `sk-setup` die konkreten absoluten Pfade in `~/.sbxenv.yaml` ein. Der Name wird als Verzeichnisname benutzt (auch mit `rm -rf`). Das Muster von `sandboxName` schließt `..`, `/` und `'` aus.

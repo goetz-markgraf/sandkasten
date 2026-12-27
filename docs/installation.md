@@ -50,6 +50,7 @@ Standardmäßig landen die zentralen Dateien unter `~/.sandkasten/`. Sind XDG-Um
 
 Nur diese Einträge werden installiert. Alles andere unter `home/` ignoriert das Script, auch neu hinzugekommene Dateien.
 
+- **`config-stage/` ist flüchtig:** Er liegt unter `~/.sandkasten/config-stage/` (mit `XDG_CACHE_HOME` unter `$XDG_CACHE_HOME/sandkasten/config-stage/`). Sein Inhalt wird bei jedem Start neu aus `cli.json` und `themes/` erzeugt.
 - Beim Installieren von `~/.sbxenv.yaml` ersetzt `sk-setup` die Platzhalter (`<SK_KITS_DIR>`, `<SK_HISTORY_DIR>`, `<SK_CONFIG_STAGE_DIR>`, `<OPENCODE_CONFIG_DIR>`) durch die konkreten absoluten Pfade, weil `sbx` weder `~` noch Umgebungsvariablen auflöst. Änderst du später eine `XDG_*_HOME`-Variable, führe `./sk-setup` erneut aus und aktualisiere `~/.sbxenv.yaml`.
 - **`XDG_*_HOME` konsistent halten:** `sk-setup` legt die Pfade beim Rendern von `~/.sbxenv.yaml` fest. `sk-init` wertet `XDG_CONFIG_HOME` und `XDG_DATA_HOME` dagegen bei jedem Aufruf neu aus. Unterscheidet sich die Umgebung (z. B. Login-Shell gegenüber IDE-Terminal, oder nachträglich gesetzte Variable), zeigen Vorlage oder Kits-Pfad in `sk-init` auf einen Ort, an dem nichts installiert ist.
 - Gibt es das Ziel noch nicht, wird kopiert.
