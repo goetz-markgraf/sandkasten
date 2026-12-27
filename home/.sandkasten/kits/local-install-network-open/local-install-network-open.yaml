@@ -1,0 +1,15 @@
+# syntax=docker/sandbox-kit:3
+schemaVersion: "3"
+displayName: Open install network (local sandboxes only)
+description: Allows all egress during sandbox creation. LOCAL ONLY; cloud sandboxes may retain install-phase access. Opt in per project.
+
+kind: mixin
+version: "1.0.0"
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      install:
+        allow:
+          - "**"
+      # Deliberately no runtime block: this kit grants no agent-runtime egress.

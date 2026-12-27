@@ -72,6 +72,10 @@ bindings:
   # - source: <SK_KITS_DIR>/requesty-plugin
   #   args:
   #     options: '{"sidebar":{"showKeyName":true},"prompt":{"showKeyName":true}}'
+  # Optional: allow all egress only while creating a LOCAL sandbox.
+  # Do not use with cloud sandboxes; they may retain install-phase access.
+  # Uncomment together with `kits:` above; all optional kits share one list.
+  # - <SK_KITS_DIR>/local-install-network-open
 
   # Optional project-specific kits (appended to the central ones). Paths are
   # relative to this file. Keep project kits small: they are writable by the
